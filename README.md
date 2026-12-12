@@ -58,3 +58,24 @@ Create `.env` from `.env.example` (never prefix secret keys with `VITE_`):
 | `OPENAI_BASE_URL` | OpenAI-compatible API base URL | `https://api.openai.com/v1` |
 
 When no AI key is configured, the app clearly indicates that AI Tutor configuration is needed while all offline features remain fully functional.
+
+## Android APK & GitHub Releases
+
+Neural Lab is wrapped with Capacitor (`capacitor.config.ts`, `android/`) so the full offline-first learning companion, Pyodide Python lab, interactive visualizations, and IndexedDB storage run natively as an Android APK.
+
+### Automated GitHub Release APK
+
+Pushing any `v*` tag triggers [`.github/workflows/release-apk.yml`](.github/workflows/release-apk.yml), which installs dependencies, runs `tsc` and `vitest`, builds the Vite bundle, syncs Capacitor Android, compiles `NeuralLab-<version>.apk` with JDK 21 + Gradle, and publishes a GitHub Release with the APK attached:
+
+```bash
+git push -u origin main --tags
+```
+
+### Local APK Build (requires JDK 21 & Android SDK)
+
+```bash
+npm run android:apk
+```
+
+Outputs `android/app/build/outputs/apk/debug/app-debug.apk`. Optionally set `VITE_API_BASE_URL=https://your-backend.example.com` at build time if connecting the APK to a remote AI Tutor backend.
+

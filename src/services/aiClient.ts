@@ -12,9 +12,15 @@ import type {
   TopicClassification,
 } from '../types/dynamicModule';
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 export async function fetchAIHealth(): Promise<AIHealthStatus> {
   try {
-    const res = await fetch('/api/health', { cache: 'no-store' });
+    const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
     if (!res.ok) {
       return { ok: false, aiConfigured: false, provider: null };
     }
@@ -40,7 +46,7 @@ export async function sendTutorMessage(params: {
   mode: TutorMode;
   context?: TutorContext;
 }): Promise<{ reply: string; provider: string; model: string }> {
-  const res = await fetch('/api/ai/tutor', {
+  const res = await fetch(apiUrl('/api/ai/tutor'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -63,7 +69,7 @@ export async function generateAIChallenge(params: {
   difficulty: AdaptiveDifficulty;
   kind: 'python' | 'choice';
 }): Promise<Partial<Challenge>> {
-  const res = await fetch('/api/ai/generate-challenge', {
+  const res = await fetch(apiUrl('/api/ai/generate-challenge'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -85,7 +91,7 @@ export async function generateAIStudyMaterial(params: {
   title?: string;
   summary?: string;
 }): Promise<StudyMaterialContent> {
-  const res = await fetch('/api/ai/generate-materials', {
+  const res = await fetch(apiUrl('/api/ai/generate-materials'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -105,7 +111,7 @@ export async function extractPaperPdf(params: {
   fileName: string;
   base64Pdf: string;
 }): Promise<{ title: string; pageCount: number; text: string }> {
-  const res = await fetch('/api/paper/extract', {
+  const res = await fetch(apiUrl('/api/paper/extract'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -125,7 +131,7 @@ export async function analyzePaperWithAI(params: {
   title: string;
   text: string;
 }): Promise<PaperAnalysisData> {
-  const res = await fetch('/api/ai/paper', {
+  const res = await fetch(apiUrl('/api/ai/paper'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -153,7 +159,7 @@ export async function retrieveResearchSources(params: {
   url?: string;
   description?: string;
 }): Promise<ResearchRetrievalResponse> {
-  const res = await fetch('/api/research/retrieve', {
+  const res = await fetch(apiUrl('/api/research/retrieve'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -178,7 +184,7 @@ export async function createDynamicModule(params: {
   collectionName?: string;
   retrievedResearch?: ResearchRetrievalResponse;
 }): Promise<{ rawModule: any; research: ResearchRetrievalResponse }> {
-  const res = await fetch('/api/ai/create-module', {
+  const res = await fetch(apiUrl('/api/ai/create-module'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),
@@ -200,7 +206,7 @@ export async function regenerateDynamicLesson(params: {
   feedback?: string;
   references?: ModuleReference[];
 }): Promise<any> {
-  const res = await fetch('/api/ai/regenerate-lesson', {
+  const res = await fetch(apiUrl('/api/ai/regenerate-lesson'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params),

@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --nl-bg-primary: #F6F4EF;
+    --nl-bg-elevated: #FCFBF9;
+    --nl-bg-card: #FFFFFF;
+    --nl-bg-subtle: #F3F0E9;
+    --nl-border: #E6E2D8;
+    --nl-divider: #EFECE6;
+    --nl-ink: #191918;
+    --nl-slate: #68655E;
+    --nl-stone: #9C988E;
+    --nl-terracotta: #C86D51;
+    --nl-sage: #4A7C59;
+    --nl-ocean: #3B6E8C;
+  }
+
+  html,
+  body {
+    background-color: var(--nl-bg-primary);
+    color: var(--nl-ink);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .font-serif {
+    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+  }
+}
+
+.nl-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E2D8;
+  border-radius: 1rem;
+  box-shadow: 0 2px 8px rgba(24, 24, 23, 0.04);
+}
+
+/* Safe area padding helpers for mobile bottom bar & notches */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Subtle editorial scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #DCD7CD;
+  border-radius: 9999px;
+}
+
+/* Lesson & Challenge Editorial Prose + KaTeX + Code Styling */
+.lesson-prose {
+  color: #373530;
+  font-size: 0.96875rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.lesson-prose h1,
+.lesson-prose h2,
+.lesson-prose h3 {
+  font-family: 'Newsreader', Georgia, serif;
+  color: #191918;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  margin-top: 1.6em;
+  margin-bottom: 0.55em;
+}
+
+.lesson-prose h2 {
+  font-size: 1.35rem;
+  border-bottom: 1px solid #EFECE6;
+  padding-bottom: 0.35rem;
+}
+
+.lesson-prose h3 {
+  font-size: 1.15rem;
+  color: #191918;
+}
+
+.lesson-prose p {
+  margin-top: 0.8em;
+  margin-bottom: 0.8em;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  margin: 0.8em 0;
+  padding-left: 1.35rem;
+}
+
+.lesson-prose ul {
+  list-style-type: disc;
+}
+
+.lesson-prose ol {
+  list-style-type: decimal;
+}
+
+.lesson-prose li {
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+}
+
+.lesson-prose strong {
+  color: #191918;
+  font-weight: 600;
+}
+
+.lesson-prose blockquote {
+  margin: 1.15rem 0;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid #C86D51;
+  background: #FAF8F4;
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: #4A4740;
+}
+
+.lesson-prose :not(pre) > code {
+  background: #F3F0E9;
+  color: #8F4229;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  font-size: 0.85em;
+  border: 1px solid #E6E2D8;
+}
+
+.lesson-prose pre {
+  background: #FAF8F4;
+  border: 1px solid #E6E2D8;
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 1rem 0;
+  font-size: 0.825rem;
+  line-height: 1.6;
+}
+
+.lesson-prose pre code {
+  background: transparent;
+  padding: 0;
+  border: none;
+  color: #191918;
+}
+
+.lesson-prose table {
+  width: 100%;
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.875rem;
+}
+
+.lesson-prose th,
+.lesson-prose td {
+  border: 1px solid #E6E2D8;
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.lesson-prose th {
+  background: #FAF8F4;
+  color: #191918;
+  font-weight: 600;
+}
+
+/* KaTeX mobile overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.5rem 0.25rem;
+  margin: 0.9rem 0 !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.katex {
+  font-size: 1.02em;
+  color: #191918;
+}
+
+/* Warm Editorial Highlight.js light theme tokens */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in {
+  color: #9E472A;
+  font-weight: 500;
+}
+
+.hljs-string,
+.hljs-attr {
+  color: #356343;
+}
+
+.hljs-number,
+.hljs-literal {
+  color: #9A5B13;
+}
+
+.hljs-title,
+.hljs-function .hljs-title {
+  color: #2B5973;
+}
+
+.hljs-comment {
+  color: #8B867C;
+  font-style: italic;
+}
+
+.hljs-params,
+.hljs-variable {
+  color: #191918;
+}
+
+.hljs-operator,
+.hljs-punctuation {
+  color: #68655E;
+}

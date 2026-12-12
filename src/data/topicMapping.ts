@@ -1,0 +1,90 @@
+import type { TopicCategory } from '../types/adaptive';
+
+export const TOPIC_PREREQUISITES: Record<TopicCategory, TopicCategory[]> = {
+  'Linear Algebra': [],
+  Calculus: ['Linear Algebra'],
+  Probability: ['Linear Algebra'],
+  'Machine Learning': ['Linear Algebra', 'Calculus', 'Probability'],
+  'Neural Networks': ['Linear Algebra', 'Calculus', 'Machine Learning'],
+  'Computer Vision': ['Linear Algebra', 'Neural Networks'],
+  Transformers: ['Linear Algebra', 'Neural Networks'],
+  'Multimodal Learning': ['Computer Vision', 'Transformers'],
+  'Model Optimization': ['Neural Networks', 'Computer Vision'],
+  'Edge AI': ['Model Optimization', 'Computer Vision'],
+};
+
+export const LESSON_TO_CATEGORY: Record<string, TopicCategory> = {
+  'linear-algebra': 'Linear Algebra',
+  'matrix-operations': 'Linear Algebra',
+  calculus: 'Calculus',
+  'chain-rule': 'Calculus',
+  'probability-statistics': 'Probability',
+  'linear-regression': 'Machine Learning',
+  'logistic-regression': 'Machine Learning',
+  classification: 'Machine Learning',
+  'loss-functions': 'Machine Learning',
+  'gradient-descent': 'Calculus',
+  optimization: 'Machine Learning',
+  perceptron: 'Neural Networks',
+  mlp: 'Neural Networks',
+  'activation-functions': 'Neural Networks',
+  'forward-propagation': 'Neural Networks',
+  backpropagation: 'Neural Networks',
+  optimizers: 'Neural Networks',
+  regularization: 'Neural Networks',
+  'image-representation': 'Computer Vision',
+  convolution: 'Computer Vision',
+  cnn: 'Computer Vision',
+  alexnet: 'Computer Vision',
+  resnet: 'Computer Vision',
+  'object-detection': 'Computer Vision',
+  'image-segmentation': 'Computer Vision',
+  'attention-mechanism': 'Transformers',
+  'self-attention': 'Transformers',
+  'multi-head-attention': 'Transformers',
+  'positional-encoding': 'Transformers',
+  'vision-transformer': 'Transformers',
+  'multimodal-learning': 'Multimodal Learning',
+  'self-supervised-learning': 'Multimodal Learning',
+  'model-compression': 'Model Optimization',
+  quantization: 'Model Optimization',
+  pruning: 'Model Optimization',
+  'edge-ai': 'Edge AI',
+};
+
+export const CHALLENGE_TO_CATEGORY: Record<string, TopicCategory> = {
+  'code-relu': 'Neural Networks',
+  'code-softmax': 'Transformers',
+  'code-iou': 'Computer Vision',
+  'code-perceptron': 'Neural Networks',
+  'concept-activations': 'Neural Networks',
+  'concept-cnn-vit': 'Transformers',
+  'math-chain-rule': 'Calculus',
+  'math-matmul-shapes': 'Linear Algebra',
+  'debug-pytorch-shape': 'Computer Vision',
+  'debug-numpy-broadcast': 'Linear Algebra',
+  'research-resnet-skip': 'Computer Vision',
+  'code-backprop-linear': 'Calculus',
+  'math-conv-output': 'Computer Vision',
+  'debug-tensor-reshape': 'Transformers',
+  'concept-pooling': 'Computer Vision',
+  'math-positional-encoding': 'Transformers',
+  'code-int8-quantize': 'Edge AI',
+};
+
+export const CHALLENGE_MISTAKE_TAG: Record<string, string> = {
+  'math-matmul-shapes': 'tensor_dimensions',
+  'debug-pytorch-shape': 'tensor_dimensions',
+  'debug-numpy-broadcast': 'broadcasting',
+  'debug-tensor-reshape': 'tensor_dimensions',
+  'math-chain-rule': 'gradients_backprop',
+  'code-backprop-linear': 'gradients_backprop',
+  'math-conv-output': 'cnn_geometry',
+  'code-iou': 'cnn_geometry',
+  'code-softmax': 'numerical_stability',
+  'code-int8-quantize': 'quantization_math',
+};
+
+export function getChallengeCategory(challengeId: string, fallback?: TopicCategory): TopicCategory {
+  return CHALLENGE_TO_CATEGORY[challengeId] ?? fallback ?? 'Neural Networks';
+}

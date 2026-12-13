@@ -24,9 +24,24 @@ export interface TutorMessage {
   createdAt: number;
 }
 
+export type AIProvider = 'gemini' | 'openai' | 'custom';
+
+export type AIConnectionStatus = 'not_configured' | 'connected' | 'invalid';
+
+export interface UserAIConfig {
+  provider: AIProvider;
+  model: string;
+  apiKey: string;
+  baseUrl?: string;
+  status?: AIConnectionStatus;
+  lastError?: string | null;
+  testedAt?: number | null;
+}
+
 export interface AIHealthStatus {
   ok: boolean;
   aiConfigured: boolean;
-  provider: 'gemini' | 'openai' | null;
+  provider: AIProvider | null;
   model?: string | null;
+  source?: 'user' | 'env' | null;
 }

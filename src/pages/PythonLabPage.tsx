@@ -65,12 +65,12 @@ export function PythonLabPage() {
   }, []);
 
   useEffect(() => {
-    const state = location.state as { preloadCode?: string } | null;
+    const state = location.state as { preloadCode?: string; preloadTitle?: string } | null;
     if (state?.preloadCode) {
       const id = `snippet-${Date.now()}`;
       const nextSnippet = {
         id,
-        title: 'Lesson Experiment',
+        title: state.preloadTitle || 'Lesson Experiment',
         code: state.preloadCode,
         createdAt: Date.now(),
         updatedAt: Date.now(),
@@ -182,10 +182,10 @@ export function PythonLabPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#191918]">
+          <h1 className="font-serif text-[28px] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)]">
             Python Lab
           </h1>
-          <p className="mt-0.5 text-xs text-[#68655E]">
+          <p className="mt-0.5 text-xs font-medium text-[var(--text-secondary)]">
             Offline-capable Python 3 &amp; NumPy via Pyodide WASM
           </p>
         </div>
@@ -219,7 +219,7 @@ export function PythonLabPage() {
             aria-label="Select saved snippet"
             value={activeId}
             onChange={(e) => handleSelectSnippet(e.target.value)}
-            className="min-h-[40px] flex-1 rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-xs font-medium text-[#191918] focus:border-[#191918] focus:outline-none"
+            className="min-h-[40px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs font-medium text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:outline-none"
           >
             {snippets.map((s) => (
               <option key={s.id} value={s.id}>
@@ -233,7 +233,7 @@ export function PythonLabPage() {
             onClick={handleNewSnippet}
             title="New snippet"
             aria-label="New snippet"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCD7CD] bg-white text-[#191918] hover:bg-[#FAF8F4]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
             <FolderPlus className="h-4 w-4" />
           </button>
@@ -243,9 +243,9 @@ export function PythonLabPage() {
             onClick={() => setTemplatesOpen(true)}
             title="Starter templates"
             aria-label="Starter templates"
-            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[#DCD7CD] bg-white px-3 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
-            <BookTemplate className="h-4 w-4 text-[#9E472A]" />
+            <BookTemplate className="h-4 w-4 text-[var(--accent-primary-ink)]" />
             <span className="hidden sm:inline">Templates</span>
           </button>
 
@@ -256,8 +256,8 @@ export function PythonLabPage() {
             aria-label="Execution history"
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
               historyOpen
-                ? 'border-[#191918] bg-[#191918] text-white'
-                : 'border-[#DCD7CD] bg-white text-[#191918] hover:bg-[#FAF8F4]'
+                ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
             <History className="h-4 w-4" />
@@ -271,14 +271,14 @@ export function PythonLabPage() {
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Snippet title"
             placeholder="Snippet title"
-            className="min-h-[38px] flex-1 rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-xs text-[#191918] focus:border-[#191918] focus:bg-white focus:outline-none"
+            className="min-h-[38px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs text-[var(--text-primary)] focus:border-[var(--text-primary)] focus:bg-[var(--bg-card)] focus:outline-none"
           />
           <button
             type="button"
             onClick={handleSave}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCD7CD] bg-white px-3 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
-            <Save className="h-3.5 w-3.5 text-[#4A7C59]" />
+            <Save className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
             {savedToast ? 'Saved' : 'Save'}
           </button>
           {snippets.length > 1 && (
@@ -286,7 +286,7 @@ export function PythonLabPage() {
               type="button"
               onClick={handleDelete}
               aria-label="Delete snippet"
-              className="flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#DCD7CD] bg-white text-[#9C988E] hover:text-[#9F3630]"
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-muted)] hover:text-[var(--accent-danger)]"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -302,7 +302,7 @@ export function PythonLabPage() {
           <button
             type="button"
             onClick={handleStop}
-            className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[#9F3630] text-xs font-medium text-white"
+            className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-danger)] text-xs font-medium text-white"
           >
             <Square className="h-3.5 w-3.5 fill-current" />
             Stop Execution
@@ -311,7 +311,7 @@ export function PythonLabPage() {
           <button
             type="button"
             onClick={handleRun}
-            className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[#191918] text-xs font-medium text-white transition hover:bg-[#2F2F2D] active:scale-[0.99]"
+            className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] active:scale-[0.99]"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             Run Code
@@ -325,7 +325,7 @@ export function PythonLabPage() {
             setStderr('');
             setDurationMs(null);
           }}
-          className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[#DCD7CD] bg-white px-4 text-xs font-medium text-[#68655E] hover:text-[#191918]"
+          className="inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <Eraser className="h-4 w-4" />
           Clear
@@ -341,25 +341,25 @@ export function PythonLabPage() {
               summary: stderr ? `Latest error:\n${stderr}` : undefined,
             })
           }
-          className="inline-flex min-h-[46px] items-center rounded-full border border-[#DCD7CD] bg-white px-4 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+          className="inline-flex min-h-[46px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           Ask AI
         </button>
       </div>
 
       {/* Output Console */}
-      <section className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-white">
-        <div className="flex items-center justify-between border-b border-[#EFECE6] bg-[#FAF8F4] px-4 py-2.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#68655E]">
+      <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+        <div className="flex items-center justify-between border-b border-[var(--border-divider)] bg-[var(--bg-subtle)] px-4 py-2.5">
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Execution Output
           </span>
           {durationMs !== null && (
-            <span className="font-mono text-[11px] text-[#9C988E]">{durationMs} ms</span>
+            <span className="font-mono text-[11px] text-[var(--text-muted)]">{durationMs} ms</span>
           )}
         </div>
         <div className="min-h-[110px] max-h-[240px] overflow-auto p-4 font-mono text-xs leading-relaxed">
           {running && (
-            <div className="flex items-center gap-2 text-[#68655E]">
+            <div className="flex items-center gap-2 text-[var(--text-secondary)]">
               <Loader2 className="h-4 w-4 animate-spin" />
               {runtimeStatus === 'loading'
                 ? 'Downloading & initializing Pyodide + NumPy (cached for offline use)...'
@@ -367,13 +367,13 @@ export function PythonLabPage() {
             </div>
           )}
           {!running && !stdout && !stderr && (
-            <span className="text-[#9C988E]">
+            <span className="text-[var(--text-muted)]">
               Tap &quot;Run Code&quot; to execute Python locally. Standard library and NumPy are supported.
             </span>
           )}
-          {stdout && <pre className="whitespace-pre-wrap text-[#191918]">{stdout}</pre>}
+          {stdout && <pre className="whitespace-pre-wrap text-[var(--text-primary)]">{stdout}</pre>}
           {stderr && (
-            <pre className="mt-2 whitespace-pre-wrap text-[#9F3630]">{stderr}</pre>
+            <pre className="mt-2 whitespace-pre-wrap text-[var(--accent-danger)]">{stderr}</pre>
           )}
         </div>
       </section>
@@ -381,19 +381,19 @@ export function PythonLabPage() {
       {/* Starter Templates Modal */}
       {templatesOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-[#191918]/35 backdrop-blur-xs sm:items-center sm:p-4"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-[var(--bg-overlay)] backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[82dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[#E6E2D8] bg-white p-5 shadow-2xl sm:rounded-2xl">
+          <div className="max-h-[82dvh] w-full max-w-md overflow-y-auto rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xl sm:rounded-2xl">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-lg font-medium text-[#191918]">
+              <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
                 Code Library &amp; Templates
               </h2>
               <button
                 type="button"
                 onClick={() => setTemplatesOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#68655E] hover:bg-[#F3F0E9]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -407,8 +407,8 @@ export function PythonLabPage() {
                     onClick={() => setTemplateCat(cat)}
                     className={`min-h-[30px] shrink-0 rounded-full border px-3 text-[11px] font-medium ${
                       templateCat === cat
-                        ? 'border-[#191918] bg-[#191918] text-white'
-                        : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                        ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >
                     {cat}
@@ -416,7 +416,7 @@ export function PythonLabPage() {
                 )
               )}
             </div>
-            <div className="mt-3 divide-y divide-[#EFECE6] rounded-xl border border-[#EFECE6]">
+            <div className="mt-3 divide-y divide-[var(--border-divider)] rounded-xl border border-[var(--border-divider)]">
               {STARTER_TEMPLATES.filter((t) =>
                 templateCat === 'All' ? true : t.category === templateCat
               ).map((tpl) => (
@@ -424,15 +424,15 @@ export function PythonLabPage() {
                   key={tpl.id}
                   type="button"
                   onClick={() => handleApplyTemplate(tpl.code, tpl.title)}
-                  className="w-full px-4 py-3.5 text-left transition hover:bg-[#FAF9F6]"
+                  className="w-full px-4 py-3.5 text-left transition hover:bg-[var(--bg-subtle)]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#191918]">
+                    <span className="text-sm font-semibold text-[var(--text-primary)]">
                       {tpl.title}
                     </span>
                     <Badge variant="accent">{tpl.category}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#68655E]">{tpl.description}</p>
+                  <p className="mt-1 text-xs text-[var(--text-secondary)]">{tpl.description}</p>
                 </button>
               ))}
             </div>
@@ -443,39 +443,39 @@ export function PythonLabPage() {
       {/* Execution History Panel */}
       {historyOpen && (
         <section className="nl-card overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#EFECE6] px-4 py-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[#68655E]">
+          <div className="flex items-center justify-between border-b border-[var(--border-divider)] px-4 py-3">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Execution History ({execHistory.length})
             </h2>
             <button
               type="button"
               onClick={() => setHistoryOpen(false)}
-              className="text-xs font-medium text-[#68655E] hover:text-[#191918]"
+              className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Close
             </button>
           </div>
           {execHistory.length === 0 ? (
-            <p className="px-4 py-4 text-xs text-[#9C988E]">
+            <p className="px-4 py-4 text-xs text-[var(--text-muted)]">
               Run code to record local execution snapshots here.
             </p>
           ) : (
-            <div className="divide-y divide-[#EFECE6]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {execHistory.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 px-4 py-3 text-xs hover:bg-[#FAF9F6]"
+                  className="flex items-center justify-between gap-2 px-4 py-3 text-xs hover:bg-[var(--bg-subtle)]"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <Badge variant={item.ok ? 'success' : 'danger'}>
                         {item.ok ? 'OK' : 'ERR'}
                       </Badge>
-                      <span className="truncate font-medium text-[#191918]">
+                      <span className="truncate font-medium text-[var(--text-primary)]">
                         {item.snippetTitle}
                       </span>
                     </div>
-                    <div className="mt-0.5 font-mono text-[10px] text-[#9C988E]">
+                    <div className="mt-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                       {new Date(item.timestamp).toLocaleTimeString()} · {item.durationMs}ms
                     </div>
                   </div>
@@ -487,7 +487,7 @@ export function PythonLabPage() {
                       setStderr(item.stderr);
                       setHistoryOpen(false);
                     }}
-                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[#DCD7CD] bg-white px-3 text-[11px] font-medium text-[#191918] hover:bg-[#FAF8F4]"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Restore

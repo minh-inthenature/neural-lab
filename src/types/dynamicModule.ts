@@ -64,6 +64,7 @@ export interface DynamicModule {
   estimatedMinutes: number;
   prerequisites: string[];
   relatedCurriculumIds: string[];
+  parentNodeId?: string;
   collectionName: string;
   lessons: DynamicLesson[];
   codingChallenges: CodingChallenge[];

@@ -123,23 +123,23 @@ export function PaperCompanionView() {
       <div className="nl-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-serif text-base font-medium text-[#191918]">
+            <h2 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
               Research Paper Companion
             </h2>
-            <p className="text-[11px] text-[#68655E]">
+            <p className="text-[11px] text-[var(--text-secondary)]">
               Upload a PDF or paste an abstract; annotations &amp; summaries cache offline.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowAddForm((v) => !v)}
-            className="min-h-[36px] rounded-full border border-[#DCD7CD] bg-white px-3.5 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+            className="min-h-[36px] rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
           >
             {showAddForm ? 'Cancel' : 'Paste Text'}
           </button>
         </div>
 
-        <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#DCD7CD] bg-[#FAF8F4] px-4 text-xs font-medium text-[#191918] hover:bg-[#F3F0E9]">
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]">
           {extracting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -147,7 +147,7 @@ export function PaperCompanionView() {
             </>
           ) : (
             <>
-              <Upload className="h-4 w-4 text-[#68655E]" />
+              <Upload className="h-4 w-4 text-[var(--text-secondary)]" />
               Upload Research Paper (.pdf)
             </>
           )}
@@ -161,26 +161,26 @@ export function PaperCompanionView() {
         </label>
 
         {showAddForm && (
-          <div className="space-y-2.5 border-t border-[#EFECE6] pt-3">
+          <div className="space-y-2.5 border-t border-[var(--border-divider)] pt-3">
             <input
               type="text"
               value={manualTitle}
               onChange={(e) => setManualTitle(e.target.value)}
               placeholder="Paper title (e.g. Attention Is All You Need)"
-              className="min-h-[40px] w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-xs text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:bg-white focus:outline-none"
+              className="min-h-[40px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:bg-[var(--bg-card)] focus:outline-none"
             />
             <textarea
               rows={4}
               value={manualText}
               onChange={(e) => setManualText(e.target.value)}
               placeholder="Paste paper abstract, method section, or notes..."
-              className="w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] p-3 text-xs text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:bg-[var(--bg-card)] focus:outline-none"
             />
             <button
               type="button"
               disabled={!manualTitle.trim() || !manualText.trim()}
               onClick={handleSaveManual}
-              className="min-h-[40px] w-full rounded-full bg-[#191918] text-xs font-medium text-white disabled:opacity-45"
+              className="min-h-[40px] w-full rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] disabled:opacity-45"
             >
               Save Paper Offline
             </button>
@@ -188,7 +188,7 @@ export function PaperCompanionView() {
         )}
 
         {errorMsg && (
-          <div className="rounded-xl border border-[#EBCBC9] bg-[#FBEFEF] p-3 text-xs text-[#9F3630]">
+          <div className="rounded-xl border border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] p-3 text-xs text-[var(--accent-danger)]">
             {errorMsg}
           </div>
         )}
@@ -210,8 +210,8 @@ export function PaperCompanionView() {
                 onClick={() => setSelectedId(p.id)}
                 className={`min-h-[34px] max-w-[200px] shrink-0 truncate rounded-full border px-3.5 text-xs font-medium ${
                   activePaper?.id === p.id
-                    ? 'border-[#191918] bg-[#191918] text-white'
-                    : 'border-[#E6E2D8] bg-white text-[#68655E]'
+                    ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
                 }`}
               >
                 {p.title}
@@ -229,7 +229,7 @@ export function PaperCompanionView() {
                       <Badge variant="muted">{activePaper.pageCount} pages</Badge>
                     )}
                   </div>
-                  <h3 className="mt-2 font-serif text-lg font-medium text-[#191918]">
+                  <h3 className="mt-2 font-sans text-base font-semibold leading-snug text-[var(--text-primary)]">
                     {activePaper.title}
                   </h3>
                 </div>
@@ -237,7 +237,7 @@ export function PaperCompanionView() {
                   type="button"
                   aria-label="Delete paper"
                   onClick={() => deletePaperRecord(activePaper.id)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#9C988E] hover:bg-[#FBEFEF] hover:text-[#9F3630]"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--accent-danger-soft)] hover:text-[var(--accent-danger)]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -248,7 +248,7 @@ export function PaperCompanionView() {
                   type="button"
                   disabled={!isOnline || analyzing}
                   onClick={() => handleAnalyze(activePaper)}
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#191918] px-4 text-xs font-medium text-white hover:bg-[#2F2F2D] disabled:opacity-45"
+                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-45"
                 >
                   {analyzing && <Loader2 className="h-4 w-4 animate-spin" />}
                   {analyzing
@@ -269,31 +269,31 @@ export function PaperCompanionView() {
                       summary: activePaper.analysis?.summary,
                     })
                   }
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#DCD7CD] bg-white px-4 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                 >
                   Ask AI Tutor
                 </button>
               </div>
 
               {!isOnline && (
-                <p className="text-[11px] text-[#9A5B13]">
+                <p className="text-[11px] text-[var(--accent-amber-ink)]">
                   Offline mode: your cached paper text, notes, and any previously generated analysis remain available.
                 </p>
               )}
 
               {activePaper.analysis && (
-                <div className="space-y-3 border-t border-[#EFECE6] pt-3">
+                <div className="space-y-3 border-t border-[var(--border-divider)] pt-3">
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                       Summary
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#373530]">
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-prose)]">
                       {activePaper.analysis.summary}
                     </p>
                   </div>
 
                   <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                       Methodology &amp; Architecture
                     </div>
                     <div className="mt-1 text-xs">
@@ -305,19 +305,19 @@ export function PaperCompanionView() {
 
                   {activePaper.analysis.abbreviations?.length > 0 && (
                     <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                         Key Terminology &amp; Abbreviations
                       </div>
                       <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                         {activePaper.analysis.abbreviations.map((abbr) => (
                           <div
                             key={abbr.term}
-                            className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] px-3 py-2 text-xs"
+                            className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] px-3 py-2 text-xs"
                           >
-                            <span className="font-mono font-semibold text-[#9E472A]">
+                            <span className="font-mono font-semibold text-[var(--accent-primary-ink)]">
                               {abbr.term}:{' '}
                             </span>
-                            <span className="text-[#373530]">{abbr.meaning}</span>
+                            <span className="text-[var(--text-prose)]">{abbr.meaning}</span>
                           </div>
                         ))}
                       </div>
@@ -326,7 +326,7 @@ export function PaperCompanionView() {
 
                   {activePaper.analysis.relatedLessonIds?.length > 0 && (
                     <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#356343]">
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-sage-ink)]">
                         Related Neural Lab Lessons
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-2">
@@ -337,7 +337,7 @@ export function PaperCompanionView() {
                             <Link
                               key={lid}
                               to={`/learn/${lid}`}
-                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#D3E3D8] bg-[#EEF5F0] px-3 text-xs font-medium text-[#356343]"
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3 text-xs font-medium text-[var(--accent-sage-ink)]"
                             >
                               <BookOpen className="h-3.5 w-3.5" />
                               {topic.title}
@@ -350,8 +350,8 @@ export function PaperCompanionView() {
                 </div>
               )}
 
-              <div className="border-t border-[#EFECE6] pt-3">
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#68655E]">
+              <div className="border-t border-[var(--border-divider)] pt-3">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Personal Notes (Saved Offline)
                 </label>
                 <textarea
@@ -361,15 +361,15 @@ export function PaperCompanionView() {
                     savePaperRecord({ ...activePaper, notes: e.target.value })
                   }
                   placeholder="Write takeaways, equation notes, or follow-up questions..."
-                  className="mt-1.5 w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] p-3 text-xs text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:bg-white focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:bg-[var(--bg-card)] focus:outline-none"
                 />
               </div>
 
-              <details className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3 text-xs">
-                <summary className="cursor-pointer font-medium text-[#191918]">
+              <details className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3 text-xs">
+                <summary className="cursor-pointer font-medium text-[var(--text-primary)]">
                   View Extracted Text ({activePaper.rawText.length} chars)
                 </summary>
-                <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-[#68655E]">
+                <pre className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap font-sans text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {activePaper.rawText.slice(0, 6000)}
                 </pre>
               </details>

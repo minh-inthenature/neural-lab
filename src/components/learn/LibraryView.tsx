@@ -47,17 +47,17 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
     <div className="space-y-5">
       <div className="nl-card p-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
             Personal Learning Library
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-[#68655E]">
+          <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
             Create AI-researched modules for any new paper or architecture and study offline.
           </p>
         </div>
         <button
           type="button"
           onClick={onOpenCreate}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#191918] px-4 text-xs font-medium text-white hover:bg-[#2F2F2D]"
+          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
         >
           <FolderPlus className="h-3.5 w-3.5" />
           Create
@@ -67,13 +67,13 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
       {modules.length > 0 && (
         <>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9C988E]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search your saved modules..."
-              className="min-h-[42px] w-full rounded-xl border border-[#DCD7CD] bg-white pl-10 pr-4 text-xs text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:outline-none"
+              className="min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] pl-10 pr-4 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
             />
           </div>
 
@@ -85,8 +85,8 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
                 onClick={() => setCollectionFilter(col)}
                 className={`min-h-[34px] shrink-0 rounded-full border px-3 text-xs font-medium ${
                   collectionFilter === col
-                    ? 'border-[#191918] bg-[#191918] text-white'
-                    : 'border-[#E6E2D8] bg-white text-[#68655E]'
+                    ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
                 }`}
               >
                 {col}
@@ -105,7 +105,7 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
             <button
               type="button"
               onClick={onOpenCreate}
-              className="inline-flex min-h-[40px] items-center rounded-full bg-[#191918] px-4 text-xs font-medium text-white"
+              className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)]"
             >
               Create Learning Module
             </button>
@@ -127,7 +127,7 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
               <Link
                 key={mod.id}
                 to={`/learn/module/${mod.id}`}
-                className="nl-card block p-4 transition hover:border-[#DCD7CD]"
+                className="nl-card block p-4 transition hover:border-[var(--border-strong)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -142,17 +142,17 @@ export function LibraryView({ onOpenCreate }: LibraryViewProps) {
                       </Badge>
                     )}
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-[#9C988E]" />
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                 </div>
 
-                <h3 className="mt-2.5 font-serif text-base font-medium text-[#191918]">
+                <h3 className="mt-2.5 font-sans text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
                   {mod.title}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-xs text-[#68655E]">
+                <p className="mt-1 line-clamp-2 text-xs text-[var(--text-secondary)]">
                   {mod.description}
                 </p>
 
-                <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-[#9C988E]">
+                <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
                   <span>
                     {doneCount}/{totalLessons} lessons · {totalExercises} exercises
                   </span>

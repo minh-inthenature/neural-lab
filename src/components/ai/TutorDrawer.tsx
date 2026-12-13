@@ -5,6 +5,7 @@ import {
   Bot,
   Code2,
   Compass,
+  KeyRound,
   Layers,
   Loader2,
   Send,
@@ -12,9 +13,11 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { LESSON_TO_CATEGORY } from '../../data/topicMapping';
 import { db } from '../../db/database';
 import { saveStudyMaterial } from '../../db/helpers';
+import { useAIConfig } from '../../hooks/useAIConfig';
 import { useTutor } from '../../hooks/useTutor';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { detectRepeatedMistakes } from '../../services/adaptiveEngine';
@@ -26,13 +29,14 @@ import {
 } from '../../services/aiClient';
 import type { AIHealthStatus, TutorMessage } from '../../types/ai';
 import { MarkdownRenderer } from '../common/MarkdownRenderer';
+import { AIConfigPanel } from './AIConfigPanel';
 
 function getQuickPrompts(source: string): string[] {
   if (source === 'lesson' || source === 'dynamic-lesson') {
     return [
-      'Explain the core intuition simply',
-      'Quiz me with a quick follow-up',
-      'Walk me through the math step-by-step',
+      'Explain the mental model & failure mode',
+      'Trace the tensor shapes step-by-step',
+      'Walk through math, PyTorch & tradeoffs',
     ];
   }
   if (source === 'challenge') {
@@ -67,6 +71,8 @@ export function TutorDrawer() {
   const { isOpen, closeTutor, context, mode, setMode, initialPrompt, clearInitialPrompt } =
     useTutor();
   const isOnline = useOnlineStatus();
+  const navigate = useNavigate();
+  const { config: userConfig } = useAIConfig();
 
   const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [input, setInput] = useState('');
@@ -74,7 +80,9 @@ export function TutorDrawer() {
   const [generatingMaterial, setGeneratingMaterial] = useState(false);
   const [materialSavedNotice, setMaterialSavedNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [authError, setAuthError] = useState(false);
   const [health, setHealth] = useState<AIHealthStatus | null>(null);
+  const [showConfigSheet, setShowConfigSheet] = useState(false);
 
   const attempts = useLiveQuery(() => db.challengeAttempts.toArray(), [], []);
   const mistakeInsights = detectRepeatedMistakes(attempts);
@@ -119,6 +127,7 @@ export function TutorDrawer() {
     setMessages(nextHistory);
     if (!overrideText) setInput('');
     setErrorMsg(null);
+    setAuthError(false);
     setLoading(true);
 
     try {
@@ -144,6 +153,12 @@ export function TutorDrawer() {
     } catch (err) {
       if (err instanceof TutorApiError && err.code === 'AI_NOT_CONFIGURED') {
         setHealth({ ok: true, aiConfigured: false, provider: null });
+      }
+      if (
+        err instanceof TutorApiError &&
+        (err.code === 'INVALID_API_KEY' || err.status === 401)
+      ) {
+        setAuthError(true);
       }
       setErrorMsg(err instanceof Error ? err.message : 'Unable to reach AI Tutor.');
     } finally {
@@ -184,32 +199,46 @@ export function TutorDrawer() {
   };
 
   const quickPrompts = getQuickPrompts(context.source);
-  const unconfigured = isOnline && health !== null && !health.aiConfigured;
+  const hasActiveKey = Boolean(userConfig?.apiKey) || Boolean(health?.aiConfigured);
+  const unconfigured = isOnline && !hasActiveKey && health !== null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#191918]/35 backdrop-blur-xs sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--bg-overlay)] backdrop-blur-xs sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label="AI Learning Tutor"
     >
-      <div className="flex h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-[#E6E2D8] bg-white shadow-2xl sm:h-[80dvh] sm:rounded-2xl">
+      <div className="flex h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xl sm:h-[80dvh] sm:rounded-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#EFECE6] bg-[#FCFBF9] px-5 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--border-divider)] bg-[var(--bg-elevated)] px-5 py-3.5">
           <div>
-            <h2 className="font-serif text-lg font-medium text-[#191918]">AI Tutor</h2>
-            <p className="text-[11px] text-[#68655E]">
+            <h2 className="font-serif text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">AI Tutor</h2>
+            <p className="text-[11px] text-[var(--text-secondary)]">
               {context.title ? `Context: ${context.title}` : 'Deep Learning Assistant'}
             </p>
           </div>
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowConfigSheet((v) => !v)}
+              title="Configure AI API Key"
+              aria-label="Configure AI API Key"
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+                showConfigSheet
+                  ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <KeyRound className="h-4 w-4" />
+            </button>
             {messages.length > 0 && (
               <button
                 type="button"
                 onClick={() => setMessages([])}
                 title="Clear chat"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#68655E] hover:bg-[#F3F0E9] hover:text-[#191918]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -218,7 +247,7 @@ export function TutorDrawer() {
               type="button"
               onClick={closeTutor}
               aria-label="Close AI Tutor"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#68655E] hover:bg-[#F3F0E9] hover:text-[#191918]"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -226,15 +255,15 @@ export function TutorDrawer() {
         </div>
 
         {/* Mode Toggle Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] bg-[#FAF8F4] px-4 py-2.5">
-          <div className="inline-flex rounded-full border border-[#E6E2D8] bg-[#F3F0E9] p-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-divider)] bg-[var(--bg-subtle)] px-4 py-2.5">
+          <div className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-0.5">
             <button
               type="button"
               onClick={() => setMode('socratic')}
               className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 text-[11px] font-medium transition-colors ${
                 mode === 'socratic'
-                  ? 'bg-white text-[#191918] shadow-xs'
-                  : 'text-[#68655E] hover:text-[#191918]'
+                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Compass className="h-3.5 w-3.5" />
@@ -245,8 +274,8 @@ export function TutorDrawer() {
               onClick={() => setMode('direct')}
               className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 text-[11px] font-medium transition-colors ${
                 mode === 'direct'
-                  ? 'bg-white text-[#191918] shadow-xs'
-                  : 'text-[#68655E] hover:text-[#191918]'
+                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Bot className="h-3.5 w-3.5" />
@@ -257,8 +286,8 @@ export function TutorDrawer() {
               onClick={() => setMode('code_review')}
               className={`inline-flex min-h-[30px] items-center gap-1 rounded-full px-2.5 text-[11px] font-medium transition-colors ${
                 mode === 'code_review'
-                  ? 'bg-white text-[#191918] shadow-xs'
-                  : 'text-[#68655E] hover:text-[#191918]'
+                  ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Code2 className="h-3.5 w-3.5" />
@@ -270,12 +299,12 @@ export function TutorDrawer() {
               type="button"
               disabled={!isOnline || unconfigured || generatingMaterial}
               onClick={() => handleGenerateMaterial('flashcards')}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[#DCD7CD] bg-white px-2.5 text-[11px] font-medium text-[#191918] hover:bg-[#FAF8F4] disabled:opacity-45"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-45"
             >
               {generatingMaterial ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
               ) : (
-                <Layers className="h-3 w-3 text-[#68655E]" />
+                <Layers className="h-3 w-3 text-[var(--text-secondary)]" />
               )}
               Flashcards
             </button>
@@ -283,7 +312,7 @@ export function TutorDrawer() {
               type="button"
               disabled={!isOnline || unconfigured || generatingMaterial}
               onClick={() => handleGenerateMaterial('summary')}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[#DCD7CD] bg-white px-2.5 text-[11px] font-medium text-[#191918] hover:bg-[#FAF8F4] disabled:opacity-45"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-45"
             >
               Summary
             </button>
@@ -293,36 +322,73 @@ export function TutorDrawer() {
         {/* Body */}
         <div className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4">
           {!isOnline && (
-            <div className="rounded-2xl border border-[#EEDBB8] bg-[#FBF4E8] p-3.5 text-xs text-[#6B4212]">
+            <div className="rounded-2xl border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] p-3.5 text-xs text-[var(--accent-amber-ink)]">
               <div className="flex items-center gap-2 font-semibold">
                 <WifiOff className="h-4 w-4 shrink-0" />
                 Offline Mode Active
               </div>
-              <p className="mt-1 leading-relaxed text-[#7E521C]">
+              <p className="mt-1 leading-relaxed text-[var(--accent-amber-ink)]">
                 The AI Tutor requires an internet connection. Lessons, Daily Challenges, and cached Python Lab execution remain available offline.
               </p>
             </div>
           )}
 
-          {unconfigured && (
-            <div className="rounded-2xl border border-[#E6E2D8] bg-[#FAF8F4] p-4 text-xs leading-relaxed text-[#373530]">
-              <div className="flex items-center gap-2 font-semibold text-[#191918]">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#C86D51]" />
-                Server API Key Not Configured
+          {unconfigured && !showConfigSheet && (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-4 text-xs leading-relaxed text-[var(--text-prose)]">
+              <div className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                AI API Key Not Configured
               </div>
-              <p className="mt-1.5 text-[#68655E]">
-                AI secrets stay strictly on the backend. To enable live AI tutoring, create a{' '}
-                <code className="rounded bg-[#F3F0E9] px-1.5 py-0.5 text-[#9E472A]">.env</code> file
-                from <code className="rounded bg-[#F3F0E9] px-1.5 py-0.5 text-[#9E472A]">.env.example</code> and set{' '}
-                <code className="rounded bg-[#F3F0E9] px-1.5 py-0.5 text-[#9E472A]">GEMINI_API_KEY</code> or{' '}
-                <code className="rounded bg-[#F3F0E9] px-1.5 py-0.5 text-[#9E472A]">OPENAI_API_KEY</code>, then restart the server.
+              <p className="mt-1.5 text-[var(--text-secondary)]">
+                Add your own Gemini, OpenAI, or OpenAI-compatible API key on this device to unlock live tutoring, flashcards, and module generation immediately.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowConfigSheet(true)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)]"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Configure API Key
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeTutor();
+                    navigate('/profile#ai-configuration');
+                  }}
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
+                >
+                  Open in Profile
+                </button>
+              </div>
             </div>
+          )}
+
+          {showConfigSheet && (
+            <AIConfigPanel
+              variant="inline"
+              serverHealth={health}
+              onSaved={() => {
+                setShowConfigSheet(false);
+                setErrorMsg(null);
+                setAuthError(false);
+                if (isOnline) {
+                  fetchAIHealth().then(setHealth);
+                }
+              }}
+              onCleared={() => {
+                if (isOnline) {
+                  fetchAIHealth().then(setHealth);
+                }
+              }}
+              onClose={() => setShowConfigSheet(false)}
+            />
           )}
 
           {messages.length === 0 && (
             <div className="space-y-3 pt-1">
-              <p className="text-xs leading-relaxed text-[#68655E]">
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 Ask about equations, tensor shapes, PyTorch bugs, or ask for a Socratic hint on your current work.
               </p>
               <div className="flex flex-col gap-2">
@@ -332,7 +398,7 @@ export function TutorDrawer() {
                     type="button"
                     disabled={!isOnline || unconfigured}
                     onClick={() => handleSend(prompt)}
-                    className="min-h-[42px] rounded-xl border border-[#E6E2D8] bg-[#FAF8F4] px-3.5 py-2 text-left text-xs font-medium text-[#191918] transition hover:bg-[#F3F0E9] disabled:opacity-45"
+                    className="min-h-[42px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-2 text-left text-xs font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)] disabled:opacity-45"
                   >
                     {prompt}
                   </button>
@@ -349,8 +415,8 @@ export function TutorDrawer() {
               <div
                 className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${
                   msg.role === 'user'
-                    ? 'bg-[#191918] text-white'
-                    : 'border border-[#E6E2D8] bg-[#FAF8F4] text-[#191918]'
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-primary)]'
                 }`}
               >
                 {msg.role === 'user' ? (
@@ -366,21 +432,31 @@ export function TutorDrawer() {
 
           {loading && (
             <div className="flex justify-start">
-              <div className="rounded-2xl border border-[#E6E2D8] bg-[#FAF8F4] px-4 py-3 text-xs text-[#68655E]">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 py-3 text-xs text-[var(--text-secondary)]">
                 Thinking...
               </div>
             </div>
           )}
 
           {materialSavedNotice && (
-            <div className="rounded-xl border border-[#D3E3D8] bg-[#EEF5F0] px-3.5 py-2.5 text-xs text-[#356343]">
+            <div className="rounded-xl border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] px-3.5 py-2.5 text-xs text-[var(--accent-sage-ink)]">
               {materialSavedNotice}
             </div>
           )}
 
           {errorMsg && (
-            <div className="rounded-xl border border-[#EBCBC9] bg-[#FBEFEF] px-3.5 py-2.5 text-xs text-[#9F3630]">
-              {errorMsg}
+            <div className="rounded-xl border border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] px-3.5 py-2.5 text-xs text-[var(--accent-danger)] space-y-2">
+              <p>{errorMsg}</p>
+              {authError && !showConfigSheet && (
+                <button
+                  type="button"
+                  onClick={() => setShowConfigSheet(true)}
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-full bg-[var(--btn-primary-bg)] px-3 text-[11px] font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
+                >
+                  <KeyRound className="h-3 w-3" />
+                  Configure API Key
+                </button>
+              )}
             </div>
           )}
 
@@ -393,7 +469,7 @@ export function TutorDrawer() {
             e.preventDefault();
             handleSend();
           }}
-          className="border-t border-[#EFECE6] bg-[#FCFBF9] p-3.5 pb-safe"
+          className="border-t border-[var(--border-divider)] bg-[var(--bg-elevated)] p-3.5 pb-safe"
         >
           <div className="flex items-end gap-2">
             <textarea
@@ -410,17 +486,17 @@ export function TutorDrawer() {
                 !isOnline
                   ? 'Reconnect to ask the AI Tutor...'
                   : unconfigured
-                  ? 'Configure API key in .env to enable...'
+                  ? 'Configure an API key above to enable...'
                   : 'Ask a question or request a hint...'
               }
-              disabled={!isOnline || loading}
-              className="max-h-28 flex-1 resize-none rounded-xl border border-[#DCD7CD] bg-white px-3 py-2.5 text-sm text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:outline-none disabled:opacity-50"
+              disabled={!isOnline || unconfigured || loading}
+              className="max-h-28 flex-1 resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={!isOnline || !input.trim() || loading}
+              disabled={!isOnline || unconfigured || !input.trim() || loading}
               aria-label="Send message"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#191918] text-white transition hover:bg-[#2F2F2D] disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
             </button>

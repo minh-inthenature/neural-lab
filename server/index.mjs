@@ -19,6 +19,7 @@ function getConfiguredProvider() {
       provider: 'gemini',
       apiKey: geminiKey,
       model: process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
+      source: 'env',
     };
   }
   if (openaiKey) {
@@ -27,35 +28,132 @@ function getConfiguredProvider() {
       apiKey: openaiKey,
       model: process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini',
       baseUrl: (process.env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/$/, ''),
+      source: 'env',
     };
   }
   return null;
 }
 
+function resolveProviderConfig(req) {
+  const apiKey = req.get('x-ai-api-key')?.trim();
+  if (apiKey) {
+    const rawProvider = req.get('x-ai-provider')?.trim().toLowerCase() || 'gemini';
+    const model = req.get('x-ai-model')?.trim();
+    const rawBaseUrl = req.get('x-ai-base-url')?.trim();
+
+    if (rawProvider === 'openai') {
+      return {
+        provider: 'openai',
+        apiKey,
+        model: model || 'gpt-4o-mini',
+        baseUrl: 'https://api.openai.com/v1',
+        source: 'user',
+      };
+    }
+
+    if (rawProvider === 'custom') {
+      const normalizedBaseUrl = (rawBaseUrl || 'https://api.openai.com/v1').replace(/\/+$/, '');
+      if (!/^https?:\/\/.+/i.test(normalizedBaseUrl)) {
+        return { invalidBaseUrl: true };
+      }
+      return {
+        provider: 'custom',
+        apiKey,
+        model: model || 'gpt-4o-mini',
+        baseUrl: normalizedBaseUrl,
+        source: 'user',
+      };
+    }
+
+    return {
+      provider: 'gemini',
+      apiKey,
+      model: model || 'gemini-2.5-flash',
+      source: 'user',
+    };
+  }
+
+  return getConfiguredProvider();
+}
+
+function sanitizeProviderError(err, apiKey) {
+  const rawMessage = err instanceof Error ? err.message : String(err || 'Failed to reach AI provider.');
+  let message = rawMessage;
+
+  // Extract concise message from JSON error payloads if present
+  const jsonStart = rawMessage.indexOf('{');
+  if (jsonStart !== -1) {
+    try {
+      const parsed = JSON.parse(rawMessage.slice(jsonStart));
+      const nestedMessage =
+        parsed?.error?.message || parsed?.message || parsed?.detail;
+      if (typeof nestedMessage === 'string' && nestedMessage.trim()) {
+        message = nestedMessage.trim();
+      }
+    } catch {
+      // Fall back to raw message
+    }
+  }
+
+  if (apiKey) {
+    message = message.split(apiKey).join('[REDACTED]');
+  }
+
+  const combined = `${rawMessage} ${message}`;
+  const isAuthError =
+    /\b(401|403)\b/.test(combined) ||
+    /API_KEY_INVALID|invalid_api_key|Incorrect API key|PERMISSION_DENIED|Unauthorized/i.test(
+      combined
+    );
+
+  return {
+    isAuthError,
+    message: message.slice(0, 260),
+  };
+}
+
+function guardProviderConfig(req, res, actionLabel) {
+  const cfg = resolveProviderConfig(req);
+  if (cfg?.invalidBaseUrl) {
+    res.status(400).json({
+      error: 'INVALID_BASE_URL',
+      message: 'Custom Base URL must start with http:// or https://.',
+    });
+    return null;
+  }
+  if (!cfg) {
+    res.status(503).json({
+      error: 'AI_NOT_CONFIGURED',
+      message: `No AI API key is configured. Add your key in Profile → AI Configuration or set GEMINI_API_KEY / OPENAI_API_KEY in .env to ${actionLabel}.`,
+    });
+    return null;
+  }
+  return cfg;
+}
+
 function buildSystemPrompt(mode, context) {
   let behavior;
   if (mode === 'code_review') {
-    behavior = `You are Neural Lab's Senior Deep Learning Code Reviewer.
+    behavior = `You are Neural Lab's Senior Deep Learning Code Reviewer using the 4-Layer Researcher-Intuitive Standard.
 REVIEW RULES:
-- Analyze the learner's Python, NumPy, or PyTorch code carefully.
-- Explain tensor shapes and broadcasting step by step.
-- Identify logic errors, off-by-one shapes, axis bugs, or numerical instability.
-- Suggest cleaner, idiomatic implementations without overwhelming length.
-- Use clean Markdown and LaTeX ($...$ or $$...$$) where helpful.`;
+1. **Mental Model & Failure Mode:** Identify the core conceptual bug, gradient hazard, or numerical instability in plain English first.
+2. **Step-by-Step Tensor Shape Trace:** Trace concrete tensor dimensions line-by-line (e.g., \`(B, C, H, W) -> (B, D, H/P, W/P) -> (B, N, D)\`) and pinpoint axis/broadcasting mismatches.
+3. **Annotated Mathematics:** Verify invariants or equations with clean LaTeX ($...$ / $$...$$), mapping every symbol to its role and shape.
+4. **Minimal PyTorch & Research Tradeoffs:** Provide an idiomatic fix and 1–2 practical compute/memory or gradient-flow takeaways.`;
   } else if (mode === 'direct') {
-    behavior = `You are Neural Lab's Deep Learning AI Tutor in Direct Explanation mode.
-TEACHING RULES:
-- Give clear, accurate, step-by-step explanations of Deep Learning, Machine Learning, Computer Vision, math, and Python/PyTorch code.
-- Highlight tensor shapes, intuition, and subtle edge cases.
-- Use clean Markdown and LaTeX ($...$ or $$...$$), keeping explanations crisp and readable on mobile screens.`;
+    behavior = `You are Neural Lab's Deep Learning AI Tutor in Direct Explanation mode, strictly following the 4-Layer Researcher-Intuitive Standard.
+TEACHING RULES — structure explanations cleanly through these 4 steps:
+1. **Mental Model & Failure Mode:** Start with a 2–3 sentence analogy and the bottleneck/failure mode that motivated the idea.
+2. **Step-by-Step Tensor Shape Trace:** Track concrete dimensions across every operation (e.g., \`(B, 3, 224, 224) -> (B, 196, 768) -> (B, 197, 768)\`).
+3. **Annotated Mathematics:** Present clean LaTeX ($...$ / $$...$$) where every symbol is immediately mapped to its physical role and tensor shape—no symbol soup.
+4. **Minimal PyTorch & Research Tradeoffs:** Provide a concise, self-contained PyTorch snippet and 2–3 takeaways (compute/memory scaling, gradient flow, inductive bias, or ablations).`;
   } else {
-    behavior = `You are Neural Lab's Socratic Deep Learning Tutor.
+    behavior = `You are Neural Lab's Socratic Deep Learning Tutor using the Researcher-Intuitive method.
 TEACHING RULES:
-- Prioritize teaching and guiding over immediately handing out the final answer or complete solution code.
-- Identify gaps or misconceptions in the learner's reasoning clearly and encouragingly.
-- Give at most 1–2 concise guiding questions or a small progressive hint first.
-- Only reveal the complete answer or full solution if the learner explicitly asks for the full explanation or answer.
-- Use clean Markdown and LaTeX ($...$ or $$...$$) when helpful, keeping responses concise for mobile screens.`;
+- Guide the learner along the 4-layer rhythm (**Mental Model & Failure Mode -> Tensor Shape Trace -> Annotated Math -> PyTorch & Tradeoffs**) without dumping the final answer or full solution code.
+- Ask **one focused question at a time** that nudges the learner to deduce the next tensor shape, gradient behavior, failure mode, or architectural bottleneck.
+- Acknowledge accurate intuition briefly, clarify misconceptions gently, and keep responses crisp for mobile screens.
+- Only reveal the complete 4-layer explanation if the learner explicitly asks for the full answer.`;
   }
 
   if (!context) return behavior;
@@ -183,25 +281,67 @@ export function createApp() {
   const app = express();
   app.use(express.json({ limit: '15mb' }));
 
-  app.get('/api/health', (_req, res) => {
-    const cfg = getConfiguredProvider();
-    res.json({
+  app.get('/api/health', (req, res) => {
+    const cfg = resolveProviderConfig(req);
+    if (!cfg || cfg.invalidBaseUrl) {
+      return res.json({
+        ok: true,
+        aiConfigured: false,
+        provider: null,
+        model: null,
+      });
+    }
+    return res.json({
       ok: true,
-      aiConfigured: Boolean(cfg),
-      provider: cfg ? cfg.provider : null,
-      model: cfg ? cfg.model : null,
+      aiConfigured: true,
+      provider: cfg.provider,
+      model: cfg.model,
     });
   });
 
-  app.post('/api/ai/tutor', async (req, res) => {
-    const cfg = getConfiguredProvider();
+  app.post('/api/ai/test', async (req, res) => {
+    const cfg = resolveProviderConfig(req);
     if (!cfg) {
-      return res.status(503).json({
+      return res.status(400).json({
+        ok: false,
         error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env and restart the server.',
+        message: 'Please enter an API key to test.',
       });
     }
+    if (cfg.invalidBaseUrl) {
+      return res.status(400).json({
+        ok: false,
+        error: 'INVALID_BASE_URL',
+        message: 'Custom Base URL must start with http:// or https://.',
+      });
+    }
+
+    try {
+      await callLLM({
+        cfg,
+        systemPrompt: 'Reply with OK.',
+        messages: [{ role: 'user', content: 'Ping' }],
+        maxTokens: 16,
+      });
+      return res.json({
+        ok: true,
+        provider: cfg.provider,
+        model: cfg.model,
+      });
+    } catch (err) {
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Test Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        ok: false,
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_UPSTREAM_ERROR',
+        message: sanitized.message,
+      });
+    }
+  });
+
+  app.post('/api/ai/tutor', async (req, res) => {
+    const cfg = guardProviderConfig(req, res, 'enable AI tutoring');
+    if (!cfg) return;
 
     const { messages, mode = 'socratic', context } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
@@ -240,23 +380,18 @@ export function createApp() {
         model: cfg.model,
       });
     } catch (err) {
-      console.error('[AI Tutor Error]', err);
-      return res.status(502).json({
-        error: 'AI_UPSTREAM_ERROR',
-        message: err instanceof Error ? err.message : 'Failed to reach AI provider.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Tutor Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_UPSTREAM_ERROR',
+        message: sanitized.message,
       });
     }
   });
 
   app.post('/api/ai/generate-challenge', async (req, res) => {
-    const cfg = getConfiguredProvider();
-    if (!cfg) {
-      return res.status(503).json({
-        error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env to generate new challenges.',
-      });
-    }
+    const cfg = guardProviderConfig(req, res, 'generate new challenges');
+    if (!cfg) return;
 
     const { topicCategory = 'Neural Networks', difficulty = 'Beginner', kind = 'python' } =
       req.body || {};
@@ -318,30 +453,25 @@ For Python coding challenges, ONLY use Python standard library or NumPy (never P
       const parsed = extractJsonObject(raw);
       return res.json({ challenge: parsed });
     } catch (err) {
-      console.error('[AI Generate Challenge Error]', err);
-      return res.status(502).json({
-        error: 'AI_GENERATION_ERROR',
-        message: err instanceof Error ? err.message : 'Failed to generate valid challenge JSON.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Generate Challenge Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_GENERATION_ERROR',
+        message: sanitized.message,
       });
     }
   });
 
   app.post('/api/ai/generate-materials', async (req, res) => {
-    const cfg = getConfiguredProvider();
-    if (!cfg) {
-      return res.status(503).json({
-        error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env to generate study materials.',
-      });
-    }
+    const cfg = guardProviderConfig(req, res, 'generate study materials');
+    if (!cfg) return;
 
     const { type = 'flashcards', topicCategory = 'Neural Networks', title = '', summary = '' } =
       req.body || {};
 
-    const systemPrompt = `You generate concise Deep Learning study materials in strict JSON (no markdown fences).
-If type is "flashcards", return: { "type": "flashcards", "title": "...", "topicCategory": "${topicCategory}", "flashcards": [{ "front": "...", "back": "..." }] } (4–5 cards).
-If type is "summary", return: { "type": "summary", "title": "...", "topicCategory": "${topicCategory}", "markdownSummary": "..." }.
+    const systemPrompt = `You generate Researcher-Intuitive Deep Learning study materials in strict JSON (no markdown fences).
+If type is "flashcards", return: { "type": "flashcards", "title": "...", "topicCategory": "${topicCategory}", "flashcards": [{ "front": "...", "back": "..." }] } (4–5 cards probing failure modes, concrete tensor shapes, symbol roles, and architectural/ablation tradeoffs).
+If type is "summary", return: { "type": "summary", "title": "...", "topicCategory": "${topicCategory}", "markdownSummary": "..." } structured into the 4 Researcher-Intuitive layers: 1. Mental Model & Failure Mode, 2. Step-by-Step Tensor Shape Trace, 3. Annotated Mathematics, 4. Minimal PyTorch & Research Tradeoffs.
 If type is "quiz", return: { "type": "quiz", "title": "...", "topicCategory": "${topicCategory}", "quizQuestions": [{ "question": "...", "options": ["..."], "correctIndex": 0, "explanation": "..." }] } (3 questions).`;
 
     try {
@@ -359,10 +489,11 @@ If type is "quiz", return: { "type": "quiz", "title": "...", "topicCategory": "$
       const material = extractJsonObject(raw);
       return res.json({ material });
     } catch (err) {
-      console.error('[AI Materials Error]', err);
-      return res.status(502).json({
-        error: 'AI_GENERATION_ERROR',
-        message: err instanceof Error ? err.message : 'Failed to generate study material.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Materials Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_GENERATION_ERROR',
+        message: sanitized.message,
       });
     }
   });
@@ -398,14 +529,8 @@ If type is "quiz", return: { "type": "quiz", "title": "...", "topicCategory": "$
   });
 
   app.post('/api/ai/paper', async (req, res) => {
-    const cfg = getConfiguredProvider();
-    if (!cfg) {
-      return res.status(503).json({
-        error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env to analyze research papers.',
-      });
-    }
+    const cfg = guardProviderConfig(req, res, 'analyze research papers');
+    if (!cfg) return;
 
     const { title = 'Research Paper', text = '' } = req.body || {};
     if (!String(text).trim()) {
@@ -419,7 +544,15 @@ If type is "quiz", return: { "type": "quiz", "title": "...", "topicCategory": "$
       'linear-algebra',
       'gradient-descent',
       'backpropagation',
+      'image-representation',
       'convolution',
+      'resnet',
+      'object-detection',
+      'modern-detectors',
+      'image-segmentation',
+      'vision-transformer',
+      'self-supervised-learning',
+      'multimodal-learning',
       'self-attention',
       'quantization',
     ];
@@ -449,10 +582,11 @@ Return ONLY valid JSON with this exact schema:
       const analysis = extractJsonObject(raw);
       return res.json({ analysis });
     } catch (err) {
-      console.error('[AI Paper Error]', err);
-      return res.status(502).json({
-        error: 'AI_UPSTREAM_ERROR',
-        message: err instanceof Error ? err.message : 'Failed to analyze paper.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Paper Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_UPSTREAM_ERROR',
+        message: sanitized.message,
       });
     }
   });
@@ -488,14 +622,8 @@ Return ONLY valid JSON with this exact schema:
   });
 
   app.post('/api/ai/create-module', async (req, res) => {
-    const cfg = getConfiguredProvider();
-    if (!cfg) {
-      return res.status(503).json({
-        error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env to generate dynamic learning modules.',
-      });
-    }
+    const cfg = guardProviderConfig(req, res, 'generate dynamic learning modules');
+    if (!cfg) return;
 
     const {
       topic = '',
@@ -559,7 +687,7 @@ JSON SCHEMA:
   "estimatedMinutes": 25,
   "learningObjectives": ["objective 1", "objective 2", "objective 3"],
   "prerequisites": ["prereq 1", "prereq 2"],
-  "relatedCurriculumIds": ["subset of: linear-algebra, gradient-descent, backpropagation, convolution, self-attention, quantization"],
+  "relatedCurriculumIds": ["subset of: linear-algebra, gradient-descent, backpropagation, image-representation, convolution, resnet, object-detection, modern-detectors, image-segmentation, vision-transformer, self-supervised-learning, multimodal-learning, self-attention, quantization"],
   "collectionName": "${collectionName || ''}",
   "lessons": [
     {
@@ -621,23 +749,18 @@ ${research.urlExcerpt ? `\nUSER URL EXCERPT:\n${research.urlExcerpt.slice(0, 250
         research,
       });
     } catch (err) {
-      console.error('[AI Create Module Error]', err);
-      return res.status(502).json({
-        error: 'MODULE_GENERATION_FAILED',
-        message: err instanceof Error ? err.message : 'Failed to generate learning module.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Create Module Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'MODULE_GENERATION_FAILED',
+        message: sanitized.message,
       });
     }
   });
 
   app.post('/api/ai/regenerate-lesson', async (req, res) => {
-    const cfg = getConfiguredProvider();
-    if (!cfg) {
-      return res.status(503).json({
-        error: 'AI_NOT_CONFIGURED',
-        message:
-          'No AI API key is configured on the server. Set GEMINI_API_KEY or OPENAI_API_KEY in .env to regenerate lessons.',
-      });
-    }
+    const cfg = guardProviderConfig(req, res, 'regenerate lessons');
+    if (!cfg) return;
 
     const { moduleTitle, lessonTitle, feedback = '', references = [] } = req.body || {};
     if (!moduleTitle || !lessonTitle) {
@@ -680,10 +803,11 @@ ${research.urlExcerpt ? `\nUSER URL EXCERPT:\n${research.urlExcerpt.slice(0, 250
       const lesson = extractJsonObject(raw);
       return res.json({ lesson });
     } catch (err) {
-      console.error('[AI Regenerate Lesson Error]', err);
-      return res.status(502).json({
-        error: 'AI_UPSTREAM_ERROR',
-        message: err instanceof Error ? err.message : 'Failed to regenerate lesson.',
+      const sanitized = sanitizeProviderError(err, cfg.apiKey);
+      console.error('[AI Regenerate Lesson Error]', sanitized.message);
+      return res.status(sanitized.isAuthError ? 401 : 502).json({
+        error: sanitized.isAuthError ? 'INVALID_API_KEY' : 'AI_UPSTREAM_ERROR',
+        message: sanitized.message,
       });
     }
   });

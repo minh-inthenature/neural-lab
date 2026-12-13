@@ -37,7 +37,7 @@ export function TransformerViz() {
     <div className="space-y-5">
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Self-Attention &amp; √d_k Scaling
           </h3>
           <button
@@ -45,8 +45,8 @@ export function TransformerViz() {
             onClick={() => setUseScaling((v) => !v)}
             className={`min-h-[32px] rounded-full border px-3 text-[11px] font-medium ${
               useScaling
-                ? 'border-[#D3E3D8] bg-[#EEF5F0] text-[#356343]'
-                : 'border-[#EEDBB8] bg-[#FBF4E8] text-[#9A5B13]'
+                ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)]'
+                : 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
             }`}
           >
             {useScaling ? 'Scaled (÷ √d_k)' : 'Unscaled'}
@@ -54,7 +54,7 @@ export function TransformerViz() {
         </div>
 
         <label className="flex items-center justify-between gap-3 text-xs">
-          <span className="text-[#68655E]">Head dim d_k: {dk}</span>
+          <span className="text-[var(--text-secondary)]">Head dim d_k: {dk}</span>
           <input
             type="range"
             min="4"
@@ -62,21 +62,21 @@ export function TransformerViz() {
             step="4"
             value={dk}
             onChange={(e) => setDk(Number(e.target.value))}
-            className="w-44 accent-[#191918]"
+            className="w-44 accent-[var(--text-primary)]"
           />
         </label>
 
-        <div className="overflow-x-auto rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3">
+        <div className="overflow-x-auto rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3">
           <div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
             <div />
             {TOKENS.map((t) => (
-              <div key={`col-${t}`} className="font-medium text-[#68655E]">
+              <div key={`col-${t}`} className="font-medium text-[var(--text-secondary)]">
                 {t}
               </div>
             ))}
             {TOKENS.map((rowToken, r) => (
               <div key={`row-${rowToken}`} className="contents">
-                <div className="flex items-center justify-end pr-1 font-medium text-[#68655E]">
+                <div className="flex items-center justify-end pr-1 font-medium text-[var(--text-secondary)]">
                   {rowToken}
                 </div>
                 {weights[r].map((w, c) => (
@@ -85,7 +85,7 @@ export function TransformerViz() {
                     style={{
                       backgroundColor: `rgba(200, 109, 81, ${0.06 + w * 0.48})`,
                     }}
-                    className="flex h-9 items-center justify-center rounded-md border border-[#E6E2D8] font-mono text-[11px] font-medium text-[#191918]"
+                    className="flex h-9 items-center justify-center rounded-md border border-[var(--border-subtle)] font-mono text-[11px] font-medium text-[var(--text-primary)]"
                   >
                     {w.toFixed(2)}
                   </div>
@@ -95,7 +95,7 @@ export function TransformerViz() {
           </div>
         </div>
 
-        <p className="text-[11px] leading-relaxed text-[#68655E]">
+        <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
           {useScaling
             ? 'Dividing by √d_k keeps attention distributions smooth and preserves healthy softmax gradients even at large d_k.'
             : 'Without √d_k scaling, large d_k pushes softmax toward near-1.0 one-hot spikes where gradients vanish!'}
@@ -104,10 +104,10 @@ export function TransformerViz() {
 
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Vision Transformer Patch Size (224×224)
           </h3>
-          <span className="font-mono text-[11px] text-[#9E472A]">
+          <span className="font-mono text-[11px] text-[var(--accent-primary-ink)]">
             {totalTokens} tokens
           </span>
         </div>
@@ -120,8 +120,8 @@ export function TransformerViz() {
               onClick={() => setPatchSize(ps)}
               className={`min-h-[34px] flex-1 rounded-full border text-xs font-medium ${
                 patchSize === ps
-                  ? 'border-[#191918] bg-[#191918] text-white'
-                  : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                  ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {ps}×{ps} patches
@@ -129,22 +129,22 @@ export function TransformerViz() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3 text-center">
+        <div className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3 text-center">
           <div>
-            <div className="text-[10px] text-[#68655E]">Grid</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#191918]">
+            <div className="text-[10px] text-[var(--text-secondary)]">Grid</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
               {patchesPerSide}×{patchesPerSide}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-[#68655E]">Sequence N</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#9E472A]">
+            <div className="text-[10px] text-[var(--text-secondary)]">Sequence N</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--accent-primary-ink)]">
               {totalTokens}
             </div>
           </div>
           <div>
-            <div className="text-[10px] text-[#68655E]">O(N²) Matrix</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#2B5973]">
+            <div className="text-[10px] text-[var(--text-secondary)]">O(N²) Matrix</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--accent-secondary-ink)]">
               {(attnMatrixCells / 1000).toFixed(1)}k
             </div>
           </div>

@@ -9,12 +9,12 @@ type BadgeVariant =
   | 'muted';
 
 const VARIANT_CLASSES: Record<BadgeVariant, string> = {
-  default: 'bg-[#F3F0E9] text-[#57544D] border-[#E6E2D8]',
-  accent: 'bg-[#F8EFEA] text-[#9E472A] border-[#E9D3C7]',
-  success: 'bg-[#EEF5F0] text-[#356343] border-[#D3E3D8]',
-  warning: 'bg-[#FBF4E8] text-[#9A5B13] border-[#EEDBB8]',
-  danger: 'bg-[#FBEFEF] text-[#9F3630] border-[#EBCBC9]',
-  muted: 'bg-[#FAF8F4] text-[#7D7970] border-[#E6E2D8]',
+  default: 'bg-[var(--bg-muted)] text-[var(--text-secondary)] border-[var(--border-subtle)]',
+  accent: 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)] border-[var(--accent-primary-border)]',
+  success: 'bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)] border-[var(--accent-sage-border)]',
+  warning: 'bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)] border-[var(--accent-amber-border)]',
+  danger: 'bg-[var(--accent-danger-soft)] text-[var(--accent-danger)] border-[var(--accent-danger-border)]',
+  muted: 'bg-[var(--bg-subtle)] text-[var(--text-muted)] border-[var(--border-subtle)]',
 };
 
 interface BadgeProps {

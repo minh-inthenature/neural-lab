@@ -103,10 +103,10 @@ export function ConvolutionViz() {
     <div className="space-y-4">
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             2D Convolution &amp; Pooling Explorer
           </h3>
-          <span className="font-mono text-[11px] text-[#9E472A]">
+          <span className="font-mono text-[11px] text-[var(--accent-primary-ink)]">
             Out: {outDim}×{outDim}
           </span>
         </div>
@@ -119,8 +119,8 @@ export function ConvolutionViz() {
               onClick={() => setPreset(id)}
               className={`min-h-[32px] rounded-full border px-3 text-xs font-medium ${
                 preset === id
-                  ? 'border-[#191918] bg-[#191918] text-white'
-                  : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                  ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {item.label}
@@ -129,8 +129,8 @@ export function ConvolutionViz() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="flex items-center justify-between rounded-xl border border-[#EFECE6] bg-[#FAF8F4] px-3 py-2">
-            <span className="text-[#68655E]">Stride S</span>
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] px-3 py-2">
+            <span className="text-[var(--text-secondary)]">Stride S</span>
             <div className="flex gap-1">
               {[1, 2].map((s) => (
                 <button
@@ -139,8 +139,8 @@ export function ConvolutionViz() {
                   onClick={() => setStride(s as 1 | 2)}
                   className={`h-7 w-7 rounded-lg font-mono font-semibold ${
                     stride === s
-                      ? 'bg-[#191918] text-white'
-                      : 'border border-[#DCD7CD] bg-white text-[#68655E]'
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {s}
@@ -148,8 +148,8 @@ export function ConvolutionViz() {
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-[#EFECE6] bg-[#FAF8F4] px-3 py-2">
-            <span className="text-[#68655E]">Padding P</span>
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] px-3 py-2">
+            <span className="text-[var(--text-secondary)]">Padding P</span>
             <div className="flex gap-1">
               {[0, 1].map((p) => (
                 <button
@@ -158,8 +158,8 @@ export function ConvolutionViz() {
                   onClick={() => setPadding(p as 0 | 1)}
                   className={`h-7 w-7 rounded-lg font-mono font-semibold ${
                     padding === p
-                      ? 'bg-[#191918] text-white'
-                      : 'border border-[#DCD7CD] bg-white text-[#68655E]'
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {p}
@@ -169,9 +169,9 @@ export function ConvolutionViz() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3 sm:grid-cols-2">
           <div>
-            <div className="mb-1.5 text-[11px] font-medium text-[#68655E]">
+            <div className="mb-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
               Input ({N + 2 * padding}×{N + 2 * padding} padded)
             </div>
             <div
@@ -195,10 +195,10 @@ export function ConvolutionViz() {
                       key={`${r}-${c}`}
                       className={`flex h-7 items-center justify-center rounded font-mono text-[10px] ${
                         inField
-                          ? 'border border-[#C86D51] bg-[#F8EFEA] font-semibold text-[#9E472A]'
+                          ? 'border border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] font-semibold text-[var(--accent-primary-ink)]'
                           : isPad
-                          ? 'border border-dashed border-[#DCD7CD] bg-white text-[#9C988E]'
-                          : 'border border-[#E6E2D8] bg-white text-[#191918]'
+                          ? 'border border-dashed border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-muted)]'
+                          : 'border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]'
                       }`}
                     >
                       {val}
@@ -210,7 +210,7 @@ export function ConvolutionViz() {
           </div>
 
           <div>
-            <div className="mb-1.5 text-[11px] font-medium text-[#356343]">
+            <div className="mb-1.5 text-[11px] font-medium text-[var(--accent-sage-ink)]">
               Feature Map ({outDim}×{outDim}) — tap cell
             </div>
             <div
@@ -234,8 +234,8 @@ export function ConvolutionViz() {
                             ? `rgba(74, 124, 89, ${0.08 + intensity * 0.28})`
                             : `rgba(200, 109, 81, ${0.08 + intensity * 0.28})`,
                       }}
-                      className={`flex h-9 items-center justify-center rounded font-mono text-[11px] font-semibold text-[#191918] ${
-                        selected ? 'ring-2 ring-[#191918]' : 'border border-[#DCD7CD]'
+                      className={`flex h-9 items-center justify-center rounded font-mono text-[11px] font-semibold text-[var(--text-primary)] ${
+                        selected ? 'ring-2 ring-[var(--text-primary)]' : 'border border-[var(--border-strong)]'
                       }`}
                     >
                       {val}
@@ -247,7 +247,7 @@ export function ConvolutionViz() {
 
             {poolDim > 0 && (
               <div className="mt-3">
-                <div className="mb-1 text-[10px] font-medium text-[#2B5973]">
+                <div className="mb-1 text-[10px] font-medium text-[var(--accent-secondary-ink)]">
                   After 2×2 MaxPool ({poolDim}×{poolDim})
                 </div>
                 <div
@@ -260,7 +260,7 @@ export function ConvolutionViz() {
                     row.map((v, c) => (
                       <div
                         key={`p-${r}-${c}`}
-                        className="flex h-7 items-center justify-center rounded border border-[#C6D8E3] bg-[#EDF3F6] font-mono text-[10px] text-[#2B5973]"
+                        className="flex h-7 items-center justify-center rounded border border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] font-mono text-[10px] text-[var(--accent-secondary-ink)]"
                       >
                         {v}
                       </div>
@@ -272,7 +272,7 @@ export function ConvolutionViz() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-2.5 font-mono text-[11px] text-[#373530]">
+        <div className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-2.5 font-mono text-[11px] text-[var(--text-prose)]">
           N_out = floor(({N} + 2·{padding} − {K}) / {stride}) + 1 = {outDim} · Selected cell [{safeR},{safeC}] = {featureMap[safeR]?.[safeC]}
         </div>
       </section>

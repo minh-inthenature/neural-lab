@@ -71,10 +71,10 @@ export function NeuralNetViz() {
       {/* Activation Functions Lab */}
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Activation Function &amp; Derivative
           </h3>
-          <span className="font-mono text-[11px] text-[#9E472A]">
+          <span className="font-mono text-[11px] text-[var(--accent-primary-ink)]">
             f({probeX.toFixed(1)}) = {probe.y.toFixed(3)} · f&apos; = {probe.dy.toFixed(3)}
           </span>
         </div>
@@ -95,8 +95,8 @@ export function NeuralNetViz() {
               onClick={() => setActivation(id)}
               className={`min-h-[32px] rounded-full border px-3 text-xs font-medium ${
                 activation === id
-                  ? 'border-[#191918] bg-[#191918] text-white'
-                  : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                  ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {label}
@@ -104,18 +104,18 @@ export function NeuralNetViz() {
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[#EFECE6] bg-[#FAF8F4]">
+        <div className="overflow-hidden rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)]">
           <svg viewBox="0 0 320 175" className="h-auto w-full" role="img" aria-label="Activation plot">
-            <line x1="20" y1="95" x2="300" y2="95" stroke="#DCD7CD" strokeWidth="1" />
-            <line x1="160" y1="15" x2="160" y2="165" stroke="#DCD7CD" strokeWidth="1" />
-            <polyline fill="none" stroke="#4A7C59" strokeWidth="1.75" strokeDasharray="4 3" points={derivPts} />
-            <polyline fill="none" stroke="#C86D51" strokeWidth="2.5" points={curvePts} />
-            <circle cx={mapX(probeX)} cy={mapY(probe.y)} r="4.5" fill="#C86D51" stroke="#FFFFFF" strokeWidth="1.5" />
-            <circle cx={mapX(probeX)} cy={mapY(probe.dy)} r="3.5" fill="#4A7C59" />
-            <text x="24" y="24" fill="#9E472A" fontSize="10" fontWeight="600">
+            <line x1="20" y1="95" x2="300" y2="95" stroke="var(--border-strong)" strokeWidth="1" />
+            <line x1="160" y1="15" x2="160" y2="165" stroke="var(--border-strong)" strokeWidth="1" />
+            <polyline fill="none" stroke="var(--accent-sage)" strokeWidth="1.75" strokeDasharray="4 3" points={derivPts} />
+            <polyline fill="none" stroke="var(--accent-primary)" strokeWidth="2.5" points={curvePts} />
+            <circle cx={mapX(probeX)} cy={mapY(probe.y)} r="4.5" fill="var(--accent-primary)" stroke="var(--bg-card)" strokeWidth="1.5" />
+            <circle cx={mapX(probeX)} cy={mapY(probe.dy)} r="3.5" fill="var(--accent-sage)" />
+            <text x="24" y="24" fill="var(--accent-primary-ink)" fontSize="10" fontWeight="600">
               — f(x)
             </text>
-            <text x="72" y="24" fill="#356343" fontSize="10" fontWeight="600">
+            <text x="72" y="24" fill="var(--accent-sage-ink)" fontSize="10" fontWeight="600">
               --- f&apos;(x)
             </text>
           </svg>
@@ -123,7 +123,7 @@ export function NeuralNetViz() {
 
         <div className="space-y-2 text-xs">
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Input x: {probeX.toFixed(1)}</span>
+            <span className="text-[var(--text-secondary)]">Input x: {probeX.toFixed(1)}</span>
             <input
               type="range"
               min="-3.5"
@@ -131,12 +131,12 @@ export function NeuralNetViz() {
               step="0.1"
               value={probeX}
               onChange={(e) => setProbeX(Number(e.target.value))}
-              className="w-44 accent-[#191918]"
+              className="w-44 accent-[var(--text-primary)]"
             />
           </label>
           {activation === 'leaky_relu' && (
             <label className="flex items-center justify-between gap-3">
-              <span className="text-[#68655E]">Negative slope α: {alpha.toFixed(2)}</span>
+              <span className="text-[var(--text-secondary)]">Negative slope α: {alpha.toFixed(2)}</span>
               <input
                 type="range"
                 min="0.01"
@@ -144,7 +144,7 @@ export function NeuralNetViz() {
                 step="0.01"
                 value={alpha}
                 onChange={(e) => setAlpha(Number(e.target.value))}
-                className="w-44 accent-[#191918]"
+                className="w-44 accent-[var(--text-primary)]"
               />
             </label>
           )}
@@ -154,21 +154,21 @@ export function NeuralNetViz() {
       {/* Gradient Descent & Learning Rate Lab */}
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Gradient Descent &amp; Learning Rate
           </h3>
           <span
             className={`font-mono text-[11px] ${
-              diverged ? 'text-[#9F3630]' : lr > 0.55 ? 'text-[#9A5B13]' : 'text-[#356343]'
+              diverged ? 'text-[var(--accent-danger)]' : lr > 0.55 ? 'text-[var(--accent-amber-ink)]' : 'text-[var(--accent-sage-ink)]'
             }`}
           >
             {diverged ? 'Diverging!' : lr > 0.55 ? 'Oscillating' : `Loss = ${finalLoss.toFixed(3)}`}
           </span>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-[#EFECE6] bg-[#FAF8F4]">
+        <div className="overflow-hidden rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)]">
           <svg viewBox="0 0 320 155" className="h-auto w-full" role="img" aria-label="Gradient descent trajectory">
-            <polyline fill="none" stroke="#9C988E" strokeWidth="2" points={parabolaPts} />
+            <polyline fill="none" stroke="var(--text-muted)" strokeWidth="2" points={parabolaPts} />
             {gdPoints.slice(0, -1).map((pt, i) => {
               const nxt = gdPoints[i + 1];
               return (
@@ -178,7 +178,7 @@ export function NeuralNetViz() {
                   y1={gdMapY(pt.loss)}
                   x2={gdMapX(nxt.w)}
                   y2={gdMapY(nxt.loss)}
-                  stroke="#3B6E8C"
+                  stroke="var(--accent-secondary)"
                   strokeWidth="1.5"
                   strokeDasharray="3 2"
                 />
@@ -190,10 +190,10 @@ export function NeuralNetViz() {
                 cx={gdMapX(pt.w)}
                 cy={gdMapY(pt.loss)}
                 r={idx === gdPoints.length - 1 ? 5 : 3.5}
-                fill={idx === gdPoints.length - 1 ? '#4A7C59' : '#C86D51'}
+                fill={idx === gdPoints.length - 1 ? 'var(--accent-sage)' : 'var(--accent-primary)'}
               />
             ))}
-            <text x="175" y="144" fill="#68655E" fontSize="10">
+            <text x="175" y="144" fill="var(--text-secondary)" fontSize="10">
               Minimum w* = 2.0
             </text>
           </svg>
@@ -201,7 +201,7 @@ export function NeuralNetViz() {
 
         <div className="space-y-2 text-xs">
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Learning rate η: {lr.toFixed(2)}</span>
+            <span className="text-[var(--text-secondary)]">Learning rate η: {lr.toFixed(2)}</span>
             <input
               type="range"
               min="0.02"
@@ -209,11 +209,11 @@ export function NeuralNetViz() {
               step="0.01"
               value={lr}
               onChange={(e) => setLr(Number(e.target.value))}
-              className="w-44 accent-[#191918]"
+              className="w-44 accent-[var(--text-primary)]"
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Start w₀: {w0.toFixed(1)}</span>
+            <span className="text-[var(--text-secondary)]">Start w₀: {w0.toFixed(1)}</span>
             <input
               type="range"
               min="-2.5"
@@ -221,11 +221,11 @@ export function NeuralNetViz() {
               step="0.5"
               value={w0}
               onChange={(e) => setW0(Number(e.target.value))}
-              className="w-44 accent-[#191918]"
+              className="w-44 accent-[var(--text-primary)]"
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Steps: {steps}</span>
+            <span className="text-[var(--text-secondary)]">Steps: {steps}</span>
             <input
               type="range"
               min="1"
@@ -233,7 +233,7 @@ export function NeuralNetViz() {
               step="1"
               value={steps}
               onChange={(e) => setSteps(Number(e.target.value))}
-              className="w-44 accent-[#191918]"
+              className="w-44 accent-[var(--text-primary)]"
             />
           </label>
         </div>

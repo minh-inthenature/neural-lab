@@ -13,17 +13,28 @@
       name="description"
       content="Neural Lab — Mobile-first Deep Learning, Machine Learning, and Computer Vision learning companion."
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icon-192.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap&subset=latin,vietnamese"
       rel="stylesheet"
     />
     <title>Neural Lab</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('neural_lab_theme_v1');
+          var theme = t === 'forest' ? 'forest' : 'cream';
+          document.documentElement.setAttribute('data-theme', theme);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', theme === 'forest' ? '#121915' : '#F6F4EF');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#F6F4EF] text-[#191918] antialiased selection:bg-[#C86D51]/20 selection:text-[#191918]">
+  <body class="bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-primary)]/20 selection:text-[var(--text-primary)]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

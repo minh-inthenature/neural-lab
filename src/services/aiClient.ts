@@ -4,7 +4,15 @@ import type {
   StudyMaterialContent,
   TopicCategory,
 } from '../types/adaptive';
-import type { AIHealthStatus, TutorContext, TutorMessage, TutorMode } from '../types/ai';
+import type {
+  AIHealthStatus,
+  AIProvider,
+  TutorContext,
+  TutorMessage,
+  TutorMode,
+  UserAIConfig,
+} from '../types/ai';
+import { getAIRequestHeaders } from './aiConfig';
 import type { Challenge } from '../types/challenge';
 import type {
   GenerationMode,
@@ -18,9 +26,19 @@ function apiUrl(path: string): string {
   return `${API_BASE}${path}`;
 }
 
+function aiHeaders(override?: Partial<UserAIConfig> | null): Record<string, string> {
+  return {
+    'Content-Type': 'application/json',
+    ...getAIRequestHeaders(override),
+  };
+}
+
 export async function fetchAIHealth(): Promise<AIHealthStatus> {
   try {
-    const res = await fetch(apiUrl('/api/health'), { cache: 'no-store' });
+    const res = await fetch(apiUrl('/api/health'), {
+      cache: 'no-store',
+      headers: getAIRequestHeaders(),
+    });
     if (!res.ok) {
       return { ok: false, aiConfigured: false, provider: null };
     }
@@ -28,6 +46,38 @@ export async function fetchAIHealth(): Promise<AIHealthStatus> {
   } catch {
     return { ok: false, aiConfigured: false, provider: null };
   }
+}
+
+export async function testAIConnection(config: {
+  provider: AIProvider;
+  model: string;
+  apiKey: string;
+  baseUrl?: string;
+}): Promise<{
+  ok: boolean;
+  provider?: AIProvider;
+  model?: string;
+  error?: string;
+  message?: string;
+}> {
+  const res = await fetch(apiUrl('/api/ai/test'), {
+    method: 'POST',
+    headers: aiHeaders(config),
+    body: JSON.stringify({}),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: data.error || 'CONNECTION_FAILED',
+      message: data.message || `Connection test failed (${res.status})`,
+    };
+  }
+  return {
+    ok: true,
+    provider: data.provider as AIProvider | undefined,
+    model: typeof data.model === 'string' ? data.model : undefined,
+  };
 }
 
 export class TutorApiError extends Error {
@@ -48,7 +98,7 @@ export async function sendTutorMessage(params: {
 }): Promise<{ reply: string; provider: string; model: string }> {
   const res = await fetch(apiUrl('/api/ai/tutor'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
 
@@ -71,7 +121,7 @@ export async function generateAIChallenge(params: {
 }): Promise<Partial<Challenge>> {
   const res = await fetch(apiUrl('/api/ai/generate-challenge'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
   const data = await res.json().catch(() => ({}));
@@ -93,7 +143,7 @@ export async function generateAIStudyMaterial(params: {
 }): Promise<StudyMaterialContent> {
   const res = await fetch(apiUrl('/api/ai/generate-materials'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
   const data = await res.json().catch(() => ({}));
@@ -133,7 +183,7 @@ export async function analyzePaperWithAI(params: {
 }): Promise<PaperAnalysisData> {
   const res = await fetch(apiUrl('/api/ai/paper'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
   const data = await res.json().catch(() => ({}));
@@ -186,7 +236,7 @@ export async function createDynamicModule(params: {
 }): Promise<{ rawModule: any; research: ResearchRetrievalResponse }> {
   const res = await fetch(apiUrl('/api/ai/create-module'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
   const data = await res.json().catch(() => ({}));
@@ -208,7 +258,7 @@ export async function regenerateDynamicLesson(params: {
 }): Promise<any> {
   const res = await fetch(apiUrl('/api/ai/regenerate-lesson'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: aiHeaders(),
     body: JSON.stringify(params),
   });
   const data = await res.json().catch(() => ({}));

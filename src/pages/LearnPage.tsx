@@ -38,6 +38,10 @@ export function LearnPage() {
       : 'curriculum'
   );
   const [createOpen, setCreateOpen] = useState(false);
+  const [createInitialTopic, setCreateInitialTopic] = useState<string | undefined>(undefined);
+  const [createInitialParentNodeId, setCreateInitialParentNodeId] = useState<string | undefined>(
+    undefined
+  );
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterTab>('all');
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(() =>
@@ -100,17 +104,17 @@ export function LearnPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#191918]">
+          <h1 className="font-serif text-[28px] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)]">
             Learn &amp; Explore
           </h1>
-          <p className="mt-1 text-xs text-[#68655E]">
+          <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
             Curriculum, personal AI library, knowledge map, visuals, and papers.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[#191918] px-3.5 text-xs font-medium text-white transition hover:bg-[#2F2F2D]"
+          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--btn-primary-bg)] px-3.5 text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)]"
         >
           <FolderPlus className="h-3.5 w-3.5" />
           Create
@@ -118,7 +122,7 @@ export function LearnPage() {
       </div>
 
       {/* Sub-view Segmented Bar */}
-      <div className="grid grid-cols-5 gap-1 rounded-full border border-[#E6E2D8] bg-[#EFECE6] p-1">
+      <div className="grid grid-cols-5 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-1">
         {(
           [
             ['curriculum', 'Core'],
@@ -134,8 +138,8 @@ export function LearnPage() {
             onClick={() => switchSection(key)}
             className={`min-h-[34px] rounded-full px-1 text-[11px] font-medium transition ${
               section === key
-                ? 'bg-white text-[#191918] shadow-xs'
-                : 'text-[#68655E] hover:text-[#191918]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {label}
@@ -147,14 +151,28 @@ export function LearnPage() {
         <LibraryView onOpenCreate={() => setCreateOpen(true)} />
       )}
       {section === 'graph' && (
-        <KnowledgeGraphView mastery={mastery} dynamicModules={dynamicModules} />
+        <KnowledgeGraphView
+          mastery={mastery}
+          dynamicModules={dynamicModules}
+          onGenerateTopic={(topicTitle, parentNodeId) => {
+            setCreateInitialTopic(topicTitle);
+            setCreateInitialParentNodeId(parentNodeId);
+            setCreateOpen(true);
+          }}
+        />
       )}
       {section === 'visuals' && <VisualLabsView />}
       {section === 'papers' && <PaperCompanionView />}
 
       <CreateModuleModal
         open={createOpen}
-        onClose={() => setCreateOpen(false)}
+        initialTopic={createInitialTopic}
+        initialParentNodeId={createInitialParentNodeId}
+        onClose={() => {
+          setCreateOpen(false);
+          setCreateInitialTopic(undefined);
+          setCreateInitialParentNodeId(undefined);
+        }}
         onSaved={(moduleId) => navigate(`/learn/module/${moduleId}`)}
       />
 
@@ -162,13 +180,13 @@ export function LearnPage() {
         <>
           {/* Search */}
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9C988E]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search topics (e.g. Backpropagation, CNN, Attention)"
-              className="min-h-[44px] w-full rounded-xl border border-[#DCD7CD] bg-white pl-10 pr-4 text-sm text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:outline-none"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
             />
           </div>
 
@@ -188,8 +206,8 @@ export function LearnPage() {
                 onClick={() => setFilter(key)}
                 className={`min-h-[34px] shrink-0 rounded-full border px-3.5 text-xs font-medium transition ${
                   filter === key
-                    ? 'border-[#191918] bg-[#191918] text-white'
-                    : 'border-[#E6E2D8] bg-white text-[#68655E] hover:text-[#191918]'
+                    ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {label}
@@ -217,30 +235,30 @@ export function LearnPage() {
                     <button
                       type="button"
                       onClick={() => toggleModule(mod.id)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[#FAF9F6]"
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[var(--bg-subtle)]"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                             {mod.accentLabel}
                           </span>
-                          <span className="font-mono text-[11px] text-[#9C988E]">
+                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
                             {completedCount}/{mod.topics.length} done
                           </span>
                         </div>
-                        <h2 className="mt-0.5 font-serif text-base font-medium text-[#191918]">
+                        <h2 className="mt-0.5 font-sans text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
                           {mod.title}
                         </h2>
                       </div>
                       {isOpen ? (
-                        <ChevronDown className="h-4 w-4 shrink-0 text-[#9C988E]" />
+                        <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                       ) : (
-                        <ChevronRight className="h-4 w-4 shrink-0 text-[#9C988E]" />
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                       )}
                     </button>
 
                     {isOpen && (
-                      <div className="divide-y divide-[#EFECE6] border-t border-[#EFECE6]">
+                      <div className="divide-y divide-[var(--border-divider)] border-t border-[var(--border-divider)]">
                         {mod.topics.map((topic) => {
                           const rec = progressMap.get(topic.id);
                           const isCompleted = rec?.status === 'completed';
@@ -251,27 +269,27 @@ export function LearnPage() {
                               <Link
                                 key={topic.id}
                                 to={`/learn/${topic.id}`}
-                                className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[#FAF9F6]"
+                                className="flex min-h-[60px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[var(--bg-subtle)]"
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
-                                    <span className="truncate text-sm font-medium text-[#191918]">
+                                    <span className="truncate text-sm font-medium text-[var(--text-primary)]">
                                       {topic.title}
                                     </span>
                                     {isCompleted && (
-                                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4A7C59]" />
+                                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" />
                                     )}
                                     {isBookmarked && (
-                                      <Bookmark className="h-3.5 w-3.5 shrink-0 fill-[#C86D51] text-[#C86D51]" />
+                                      <Bookmark className="h-3.5 w-3.5 shrink-0 fill-[var(--accent-primary)] text-[var(--accent-primary)]" />
                                     )}
                                   </div>
-                                  <p className="mt-0.5 line-clamp-1 text-xs text-[#68655E]">
+                                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
                                     {topic.shortDescription}
                                   </p>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-2">
                                   <Badge variant="accent">Lesson</Badge>
-                                  <ChevronRight className="h-4 w-4 text-[#9C988E]" />
+                                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
                                 </div>
                               </Link>
                             );
@@ -282,13 +300,13 @@ export function LearnPage() {
                               key={topic.id}
                               type="button"
                               onClick={() => setPreviewTopic(topic)}
-                              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[#FAF9F6]"
+                              className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[var(--bg-subtle)]"
                             >
                               <div className="min-w-0">
-                                <span className="truncate text-sm font-medium text-[#57544D]">
+                                <span className="truncate text-sm font-medium text-[var(--text-secondary)]">
                                   {topic.title}
                                 </span>
-                                <p className="mt-0.5 line-clamp-1 text-xs text-[#9C988E]">
+                                <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-muted)]">
                                   {topic.shortDescription}
                                 </p>
                               </div>
@@ -309,51 +327,51 @@ export function LearnPage() {
           {/* Roadmap Topic Preview Sheet */}
           {previewTopic && (
             <div
-              className="fixed inset-0 z-40 flex items-end justify-center bg-[#191918]/35 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+              className="fixed inset-0 z-40 flex items-end justify-center bg-[var(--bg-overlay)] p-0 backdrop-blur-xs sm:items-center sm:p-4"
               role="dialog"
               aria-modal="true"
             >
-              <div className="w-full max-w-md rounded-t-3xl border border-[#E6E2D8] bg-white p-5 shadow-2xl sm:rounded-2xl">
+              <div className="w-full max-w-md rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xl sm:rounded-2xl">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <Badge variant="muted">Curriculum Roadmap</Badge>
-                    <h3 className="mt-2 font-serif text-xl font-medium text-[#191918]">
+                    <h3 className="mt-2 font-sans text-lg font-semibold leading-snug text-[var(--text-primary)]">
                       {previewTopic.title}
                     </h3>
                   </div>
                   <button
                     type="button"
                     onClick={() => setPreviewTopic(null)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-[#68655E] hover:bg-[#F3F0E9]"
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#373530]">
+                <p className="mt-3 text-sm leading-relaxed text-[var(--text-prose)]">
                   {previewTopic.shortDescription}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#68655E]">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E6E2D8] bg-[#FAF8F4] px-2.5 py-1">
+                <div className="mt-4 flex flex-wrap gap-2 text-xs text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1">
                     <Clock className="h-3.5 w-3.5" />
                     Est. {previewTopic.estimatedMinutes}m
                   </span>
-                  <span className="rounded-full border border-[#E6E2D8] bg-[#FAF8F4] px-2.5 py-1">
+                  <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1">
                     {previewTopic.difficulty}
                   </span>
                 </div>
 
                 {previewTopic.prerequisites.length > 0 && (
-                  <div className="mt-3 text-xs text-[#68655E]">
+                  <div className="mt-3 text-xs text-[var(--text-secondary)]">
                     Recommended prerequisites:{' '}
-                    <span className="font-medium text-[#191918]">
+                    <span className="font-medium text-[var(--text-primary)]">
                       {previewTopic.prerequisites.join(', ')}
                     </span>
                   </div>
                 )}
 
-                <p className="mt-4 rounded-xl border border-[#E6E2D8] bg-[#FAF8F4] p-3 text-xs leading-relaxed text-[#68655E]">
+                <p className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-xs leading-relaxed text-[var(--text-secondary)]">
                   Full interactive lesson content for this roadmap topic is queued, or you can generate a custom module now or study it with AI Tutor.
                 </p>
 
@@ -369,14 +387,14 @@ export function LearnPage() {
                         `Teach me the core intuition and key formulas for ${title}.`
                       );
                     }}
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#191918] px-4 text-xs font-medium text-white hover:bg-[#2F2F2D]"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
                   >
                     Study with AI Tutor
                   </button>
                   <button
                     type="button"
                     onClick={() => setPreviewTopic(null)}
-                    className="min-h-[44px] rounded-full border border-[#DCD7CD] bg-white px-4 text-xs font-medium text-[#191918]"
+                    className="min-h-[44px] rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 text-xs font-medium text-[var(--text-primary)]"
                   >
                     Close
                   </button>

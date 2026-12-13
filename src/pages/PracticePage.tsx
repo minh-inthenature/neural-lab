@@ -239,20 +239,20 @@ export function PracticePage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#191918]">
+          <h1 className="font-serif text-[28px] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)]">
             Practice &amp; Review
           </h1>
-          <p className="mt-1 text-xs text-[#68655E]">
+          <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
             Adaptive challenges, curated collections, and spaced repetition.
           </p>
         </div>
-        <Badge variant="default">
+        <Badge variant="default" className="font-mono tabular-nums">
           {solvedIds.size}/{allChallenges.length} solved
         </Badge>
       </div>
 
       {/* Sub-view Segmented Control */}
-      <div className="grid grid-cols-3 gap-1 rounded-full border border-[#E6E2D8] bg-[#EFECE6] p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-muted)] p-1">
         {(
           [
             ['challenges', 'Challenges'],
@@ -266,8 +266,8 @@ export function PracticePage() {
             onClick={() => switchTab(key)}
             className={`min-h-[34px] rounded-full text-xs font-medium transition ${
               tab === key
-                ? 'bg-white text-[#191918] shadow-xs'
-                : 'text-[#68655E] hover:text-[#191918]'
+                ? 'bg-[var(--bg-card)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {label}
@@ -288,8 +288,8 @@ export function PracticePage() {
                     onClick={() => setManualDiff(diff)}
                     className={`min-h-[32px] shrink-0 rounded-full border px-2.5 text-[11px] font-medium ${
                       manualDiff === diff
-                        ? 'border-[#191918] bg-[#191918] text-white'
-                        : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                        ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                     }`}
                   >
                     {diff === 'Auto' ? `Auto (${targetDifficulty})` : diff}
@@ -301,9 +301,9 @@ export function PracticePage() {
             <button
               type="button"
               onClick={() => setGenOpen(true)}
-              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[#DCD7CD] bg-white px-3 text-[11px] font-medium text-[#191918] hover:bg-[#FAF8F4]"
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-[11px] font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
             >
-              <Wand2 className="h-3.5 w-3.5 text-[#9E472A]" />
+              <Wand2 className="h-3.5 w-3.5 text-[var(--accent-primary-ink)]" />
               AI Generate
             </button>
           </div>
@@ -311,10 +311,10 @@ export function PracticePage() {
           {/* Adaptive Daily Challenge Spotlight */}
           <Link
             to={`/practice/${daily.id}`}
-            className="nl-card block p-5 transition hover:border-[#DCD7CD]"
+            className="nl-card block p-5 transition hover:border-[var(--border-strong)]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                 Adaptive Daily Pick · {effectiveDifficulty}
               </span>
               {solvedIds.has(daily.id) ? (
@@ -323,14 +323,14 @@ export function PracticePage() {
                 <Badge variant="accent">{daily.category}</Badge>
               )}
             </div>
-            <h2 className="mt-2.5 font-serif text-lg font-medium text-[#191918]">
+            <h2 className="mt-2.5 font-sans text-base font-semibold leading-snug text-[var(--text-primary)]">
               {daily.title}
             </h2>
-            <div className="mt-2.5 flex items-center justify-between text-xs text-[#68655E]">
+            <div className="mt-2.5 flex items-center justify-between text-xs text-[var(--text-secondary)]">
               <span>
                 {daily.difficulty} · {daily.estimatedMinutes} min
               </span>
-              <span className="inline-flex items-center gap-1 font-medium text-[#191918]">
+              <span className="inline-flex items-center gap-1 font-medium text-[var(--text-primary)]">
                 Open
                 <ArrowRight className="h-3.5 w-3.5" />
               </span>
@@ -346,8 +346,8 @@ export function PracticePage() {
                 onClick={() => setCategory(cat)}
                 className={`min-h-[34px] shrink-0 rounded-full border px-3.5 text-xs font-medium transition ${
                   category === cat
-                    ? 'border-[#191918] bg-[#191918] text-white'
-                    : 'border-[#E6E2D8] bg-white text-[#68655E] hover:text-[#191918]'
+                    ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {cat}
@@ -363,7 +363,7 @@ export function PracticePage() {
               description="Switch the difficulty or category filter to view more challenges."
             />
           ) : (
-            <div className="nl-card divide-y divide-[#EFECE6] overflow-hidden">
+            <div className="nl-card divide-y divide-[var(--border-divider)] overflow-hidden">
               {filtered.map((ch) => {
                 const solved = solvedIds.has(ch.id);
                 const isAi = ch.id.startsWith('ai-');
@@ -371,7 +371,7 @@ export function PracticePage() {
                   <Link
                     key={ch.id}
                     to={`/practice/${ch.id}`}
-                    className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[#FAF9F6]"
+                    className="flex min-h-[72px] items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-[var(--bg-subtle)]"
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -388,21 +388,21 @@ export function PracticePage() {
                         >
                           {ch.difficulty}
                         </Badge>
-                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9C988E]">
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--text-muted)]">
                           <Clock className="h-3 w-3" />
                           {ch.estimatedMinutes}m
                         </span>
                       </div>
-                      <h3 className="mt-2 truncate text-sm font-semibold text-[#191918]">
+                      <h3 className="mt-2 truncate text-sm font-semibold text-[var(--text-primary)]">
                         {ch.title}
                       </h3>
                     </div>
 
                     <div className="shrink-0">
                       {solved ? (
-                        <CheckCircle2 className="h-5 w-5 text-[#4A7C59]" />
+                        <CheckCircle2 className="h-5 w-5 text-[var(--accent-sage)]" />
                       ) : (
-                        <Target className="h-5 w-5 text-[#9C988E]" />
+                        <Target className="h-5 w-5 text-[var(--text-muted)]" />
                       )}
                     </div>
                   </Link>
@@ -429,20 +429,20 @@ export function PracticePage() {
                   onClick={() => setSelectedCollectionId(col.id)}
                   className={`nl-card w-full p-4 text-left transition ${
                     isSelected
-                      ? 'border-[#191918] ring-1 ring-[#191918]'
-                      : 'hover:border-[#DCD7CD]'
+                      ? 'border-[var(--text-primary)] ring-1 ring-[var(--text-primary)]'
+                      : 'hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="accent">{col.accentTag}</Badge>
-                    <span className="font-mono text-[11px] text-[#68655E]">
+                    <span className="font-mono text-[11px] text-[var(--text-secondary)]">
                       {solvedInCol}/{col.challengeIds.length} solved · {col.estimatedMinutes}m
                     </span>
                   </div>
-                  <h2 className="mt-2 font-serif text-base font-medium text-[#191918]">
+                  <h2 className="mt-2 font-sans text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
                     {col.title}
                   </h2>
-                  <p className="mt-1 text-xs leading-relaxed text-[#68655E]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {col.subtitle}
                   </p>
                 </button>
@@ -451,11 +451,11 @@ export function PracticePage() {
           </div>
 
           <div className="nl-card overflow-hidden">
-            <div className="flex items-center gap-2 border-b border-[#EFECE6] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+            <div className="flex items-center gap-2 border-b border-[var(--border-divider)] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
               <FolderKanban className="h-4 w-4" />
               {activeCollection.title} Challenges
             </div>
-            <div className="divide-y divide-[#EFECE6]">
+            <div className="divide-y divide-[var(--border-divider)]">
               {activeCollection.challengeIds.map((cid) => {
                 const ch = allChallenges.find((item) => item.id === cid);
                 if (!ch) return null;
@@ -464,20 +464,20 @@ export function PracticePage() {
                   <Link
                     key={ch.id}
                     to={`/practice/${ch.id}`}
-                    className="flex min-h-[52px] items-center justify-between px-4 py-3 transition hover:bg-[#FAF9F6]"
+                    className="flex min-h-[52px] items-center justify-between px-4 py-3 transition hover:bg-[var(--bg-subtle)]"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-semibold text-[#191918]">
+                      <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
                         {ch.title}
                       </div>
-                      <div className="text-[11px] text-[#68655E]">
+                      <div className="text-[11px] text-[var(--text-secondary)]">
                         {ch.category} · {ch.difficulty} · {ch.estimatedMinutes}m
                       </div>
                     </div>
                     {solved ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#4A7C59]" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--accent-sage)]" />
                     ) : (
-                      <ArrowRight className="h-4 w-4 shrink-0 text-[#9C988E]" />
+                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
                     )}
                   </Link>
                 );
@@ -503,11 +503,11 @@ export function PracticePage() {
                 <div key={item.id} className="nl-card p-5 space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant="accent">{item.topicCategory}</Badge>
-                    <span className="font-mono text-[11px] text-[#9C988E]">
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
                       Interval: {item.intervalDays}d · Reps: {item.repetitions}
                     </span>
                   </div>
-                  <h3 className="font-serif text-base font-medium text-[#191918]">
+                  <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
                     {item.title}
                   </h3>
                   <div className="text-xs">
@@ -520,13 +520,13 @@ export function PracticePage() {
                       onClick={() =>
                         setRevealedIds((prev) => ({ ...prev, [item.id]: true }))
                       }
-                      className="min-h-[44px] w-full rounded-full bg-[#191918] text-xs font-medium text-white hover:bg-[#2F2F2D]"
+                      className="min-h-[44px] w-full rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]"
                     >
                       Reveal Answer &amp; Explanation
                     </button>
                   ) : (
-                    <div className="space-y-3 border-t border-[#EFECE6] pt-3">
-                      <div className="rounded-xl border border-[#D3E3D8] bg-[#EEF5F0] p-3 text-xs text-[#356343]">
+                    <div className="space-y-3 border-t border-[var(--border-divider)] pt-3">
+                      <div className="rounded-xl border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] p-3 text-xs text-[var(--accent-sage-ink)]">
                         <div className="font-semibold">Answer:</div>
                         <pre className="mt-1 whitespace-pre-wrap font-mono text-[11px]">
                           {item.answerText}
@@ -538,16 +538,16 @@ export function PracticePage() {
                         </div>
                       )}
                       <div>
-                        <div className="mb-1.5 text-[11px] text-[#68655E]">
+                        <div className="mb-1.5 text-[11px] text-[var(--text-secondary)]">
                           How well did you recall this?
                         </div>
                         <div className="grid grid-cols-4 gap-1.5">
                           {(
                             [
-                              ['again', 'Again', 'border-[#EBCBC9] bg-[#FBEFEF] text-[#9F3630]'],
-                              ['hard', 'Hard', 'border-[#EEDBB8] bg-[#FBF4E8] text-[#9A5B13]'],
-                              ['good', 'Good', 'border-[#C6D8E3] bg-[#EDF3F6] text-[#2B5973]'],
-                              ['easy', 'Easy', 'border-[#D3E3D8] bg-[#EEF5F0] text-[#356343]'],
+                              ['again', 'Again', 'border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]'],
+                              ['hard', 'Hard', 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'],
+                              ['good', 'Good', 'border-[var(--accent-secondary-border)] bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary-ink)]'],
+                              ['easy', 'Easy', 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)]'],
                             ] as Array<[ReviewQuality, string, string]>
                           ).map(([q, label, cls]) => (
                             <button
@@ -573,37 +573,37 @@ export function PracticePage() {
       {/* AI Challenge Generator Modal */}
       {genOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-[#191918]/35 backdrop-blur-xs sm:items-center sm:p-4"
+          className="fixed inset-0 z-40 flex items-end justify-center bg-[var(--bg-overlay)] backdrop-blur-xs sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-t-3xl border border-[#E6E2D8] bg-white p-5 shadow-2xl sm:rounded-2xl space-y-4">
+          <div className="w-full max-w-md rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 shadow-2xl sm:rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-serif text-lg font-medium text-[#191918]">
+              <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
                 Generate Practice Challenge
               </h2>
               <button
                 type="button"
                 onClick={() => setGenOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-[#68655E] hover:bg-[#F3F0E9]"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {!isOnline && (
-              <div className="rounded-xl border border-[#EEDBB8] bg-[#FBF4E8] p-3 text-xs text-[#9A5B13]">
+              <div className="rounded-xl border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] p-3 text-xs text-[var(--accent-amber-ink)]">
                 Connect to the internet to generate new AI challenges. Previously generated challenges remain available offline.
               </div>
             )}
 
             <div className="space-y-3 text-xs">
               <label className="block">
-                <span className="font-medium text-[#191918]">Topic Category</span>
+                <span className="font-medium text-[var(--text-primary)]">Topic Category</span>
                 <select
                   value={genTopic}
                   onChange={(e) => setGenTopic(e.target.value as TopicCategory)}
-                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-[#191918]"
+                  className="mt-1 min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-[var(--text-primary)]"
                 >
                   {TOPIC_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -615,11 +615,11 @@ export function PracticePage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="font-medium text-[#191918]">Difficulty</span>
+                  <span className="font-medium text-[var(--text-primary)]">Difficulty</span>
                   <select
                     value={genDiff}
                     onChange={(e) => setGenDiff(e.target.value as AdaptiveDifficulty)}
-                    className="mt-1 min-h-[42px] w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-[#191918]"
+                    className="mt-1 min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-[var(--text-primary)]"
                   >
                     <option value="Beginner">Beginner</option>
                     <option value="Intermediate">Intermediate</option>
@@ -628,11 +628,11 @@ export function PracticePage() {
                 </label>
 
                 <label className="block">
-                  <span className="font-medium text-[#191918]">Format</span>
+                  <span className="font-medium text-[var(--text-primary)]">Format</span>
                   <select
                     value={genKind}
                     onChange={(e) => setGenKind(e.target.value as 'python' | 'choice')}
-                    className="mt-1 min-h-[42px] w-full rounded-xl border border-[#DCD7CD] bg-[#FAF8F4] px-3 text-[#191918]"
+                    className="mt-1 min-h-[42px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 text-[var(--text-primary)]"
                   >
                     <option value="python">Python Coding (Verified)</option>
                     <option value="choice">Conceptual Choice</option>
@@ -642,12 +642,12 @@ export function PracticePage() {
             </div>
 
             {genStatus && (
-              <div className="rounded-xl border border-[#E6E2D8] bg-[#FAF8F4] p-3 text-xs text-[#191918]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-xs text-[var(--text-primary)]">
                 {genStatus}
               </div>
             )}
             {genError && (
-              <div className="rounded-xl border border-[#EBCBC9] bg-[#FBEFEF] p-3 text-xs text-[#9F3630]">
+              <div className="rounded-xl border border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] p-3 text-xs text-[var(--accent-danger)]">
                 {genError}
               </div>
             )}
@@ -656,7 +656,7 @@ export function PracticePage() {
               type="button"
               disabled={!isOnline || generating}
               onClick={handleGenerateChallenge}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#191918] text-xs font-medium text-white hover:bg-[#2F2F2D] disabled:opacity-45"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)] disabled:opacity-45"
             >
               {generating ? (
                 <>

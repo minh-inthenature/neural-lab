@@ -38,6 +38,7 @@ export const LESSON_TO_CATEGORY: Record<string, TopicCategory> = {
   alexnet: 'Computer Vision',
   resnet: 'Computer Vision',
   'object-detection': 'Computer Vision',
+  'modern-detectors': 'Computer Vision',
   'image-segmentation': 'Computer Vision',
   'attention-mechanism': 'Transformers',
   'self-attention': 'Transformers',

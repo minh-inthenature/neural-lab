@@ -1,48 +1,191 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
 @layer base {
-  :root {
+  :root,
+  [data-theme="cream"] {
     color-scheme: light;
-    --nl-bg-primary: #F6F4EF;
-    --nl-bg-elevated: #FCFBF9;
-    --nl-bg-card: #FFFFFF;
-    --nl-bg-subtle: #F3F0E9;
-    --nl-border: #E6E2D8;
-    --nl-divider: #EFECE6;
-    --nl-ink: #191918;
-    --nl-slate: #68655E;
-    --nl-stone: #9C988E;
-    --nl-terracotta: #C86D51;
-    --nl-sage: #4A7C59;
-    --nl-ocean: #3B6E8C;
+
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Core semantic surfaces */
+    --bg-canvas: #F6F4EF;
+    --bg-elevated: #FCFBF9;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #FAF8F4;
+    --bg-muted: #F3F0E9;
+    --bg-hover: #EFECE6;
+    --bg-overlay: rgba(25, 25, 24, 0.35);
+
+    /* Text hierarchy */
+    --text-primary: #191918;
+    --text-secondary: #68655E;
+    --text-muted: #9C988E;
+    --text-prose: #373530;
+
+    /* Borders & dividers */
+    --border-subtle: #E6E2D8;
+    --border-strong: #DCD7CD;
+    --border-divider: #EFECE6;
+
+    /* Organic editorial accents */
+    --accent-primary: #C86D51;
+    --accent-primary-ink: #9E472A;
+    --accent-primary-soft: #F8EFEA;
+    --accent-primary-border: #E9D3C7;
+
+    --accent-sage: #4A7C59;
+    --accent-sage-ink: #356343;
+    --accent-sage-soft: #EEF5F0;
+    --accent-sage-border: #D3E3D8;
+
+    --accent-amber: #C88A2E;
+    --accent-amber-ink: #9A5B13;
+    --accent-amber-soft: #FBF4E8;
+    --accent-amber-border: #EEDBB8;
+
+    --accent-secondary: #3B6E8C;
+    --accent-secondary-ink: #2B5973;
+    --accent-secondary-soft: #EDF3F6;
+    --accent-secondary-border: #C6D8E3;
+
+    --accent-danger: #9F3630;
+    --accent-danger-soft: #FBEFEF;
+    --accent-danger-border: #EBCBC9;
+
+    /* Primary buttons */
+    --btn-primary-bg: #191918;
+    --btn-primary-hover: #2F2F2D;
+    --btn-primary-text: #FFFFFF;
+
+    /* Shadows & code tokens */
+    --card-shadow: 0 2px 8px rgba(24, 24, 23, 0.04);
+    --code-keyword: #9E472A;
+    --code-string: #356343;
+    --code-number: #9A5B13;
+    --code-fn: #2B5973;
+    --code-comment: #8B867C;
+
+    /* Legacy aliases preserved for compatibility */
+    --nl-bg-primary: var(--bg-canvas);
+    --nl-bg-elevated: var(--bg-elevated);
+    --nl-bg-card: var(--bg-card);
+    --nl-bg-subtle: var(--bg-muted);
+    --nl-border: var(--border-subtle);
+    --nl-divider: var(--border-divider);
+    --nl-ink: var(--text-primary);
+    --nl-slate: var(--text-secondary);
+    --nl-stone: var(--text-muted);
+    --nl-terracotta: var(--accent-primary);
+    --nl-sage: var(--accent-sage);
+    --nl-ocean: var(--accent-secondary);
+  }
+
+  [data-theme="forest"] {
+    color-scheme: dark;
+
+    /* Warm Forest: deep pine & moss charcoal surfaces */
+    --bg-canvas: #121915;
+    --bg-elevated: #16201A;
+    --bg-card: #19231D;
+    --bg-subtle: #1E2A23;
+    --bg-muted: #24322A;
+    --bg-hover: #2A3A30;
+    --bg-overlay: rgba(8, 12, 10, 0.65);
+
+    /* Warm parchment text */
+    --text-primary: #EDEAE0;
+    --text-secondary: #B7B4A6;
+    --text-muted: #8B8F82;
+    --text-prose: #DBD7CA;
+
+    /* Borders & dividers */
+    --border-subtle: #2C3B32;
+    --border-strong: #3B4E42;
+    --border-divider: #25322A;
+
+    /* Warm terracotta & muted sage (zero cold blue tones) */
+    --accent-primary: #C87D55;
+    --accent-primary-ink: #E3A37F;
+    --accent-primary-soft: rgba(200, 125, 85, 0.16);
+    --accent-primary-border: rgba(200, 125, 85, 0.36);
+
+    --accent-sage: #7CA386;
+    --accent-sage-ink: #A5C8AE;
+    --accent-sage-soft: rgba(124, 163, 134, 0.15);
+    --accent-sage-border: rgba(124, 163, 134, 0.34);
+
+    --accent-amber: #D19A56;
+    --accent-amber-ink: #E6B97D;
+    --accent-amber-soft: rgba(209, 154, 86, 0.15);
+    --accent-amber-border: rgba(209, 154, 86, 0.35);
+
+    --accent-secondary: #92A87C;
+    --accent-secondary-ink: #B4C99E;
+    --accent-secondary-soft: rgba(146, 168, 124, 0.15);
+    --accent-secondary-border: rgba(146, 168, 124, 0.35);
+
+    --accent-danger: #DF7B72;
+    --accent-danger-soft: rgba(212, 114, 106, 0.15);
+    --accent-danger-border: rgba(212, 114, 106, 0.35);
+
+    /* Primary buttons */
+    --btn-primary-bg: #EDEAE0;
+    --btn-primary-hover: #DCD8CB;
+    --btn-primary-text: #121915;
+
+    /* Shadows & warm organic code tokens */
+    --card-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    --code-keyword: #E0926A;
+    --code-string: #90BD9A;
+    --code-number: #E2B370;
+    --code-fn: #B6C995;
+    --code-comment: #7D877A;
   }
 
   html,
   body {
-    background-color: var(--nl-bg-primary);
-    color: var(--nl-ink);
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-weight: 400;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: contain;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   code,
   pre,
   .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .font-serif {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+  }
+
+  .font-sans {
+    font-family: var(--font-sans);
   }
 }
 
 .nl-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E6E2D8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  box-shadow: 0 2px 8px rgba(24, 24, 23, 0.04);
+  box-shadow: var(--card-shadow);
 }
 
 /* Safe area padding helpers for mobile bottom bar & notches */
@@ -65,38 +208,41 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #DCD7CD;
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
 /* Lesson & Challenge Editorial Prose + KaTeX + Code Styling */
 .lesson-prose {
-  color: #373530;
+  color: var(--text-prose);
+  font-family: var(--font-sans);
   font-size: 0.96875rem;
-  line-height: 1.75;
+  font-weight: 400;
+  line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
 .lesson-prose h1,
 .lesson-prose h2,
 .lesson-prose h3 {
-  font-family: 'Newsreader', Georgia, serif;
-  color: #191918;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-family: var(--font-serif);
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   margin-top: 1.6em;
   margin-bottom: 0.55em;
 }
 
 .lesson-prose h2 {
   font-size: 1.35rem;
-  border-bottom: 1px solid #EFECE6;
+  border-bottom: 1px solid var(--border-divider);
   padding-bottom: 0.35rem;
 }
 
 .lesson-prose h3 {
   font-size: 1.15rem;
-  color: #191918;
+  color: var(--text-primary);
 }
 
 .lesson-prose p {
@@ -124,31 +270,31 @@
 }
 
 .lesson-prose strong {
-  color: #191918;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
 .lesson-prose blockquote {
   margin: 1.15rem 0;
   padding: 0.8rem 1rem;
-  border-left: 3px solid #C86D51;
-  background: #FAF8F4;
+  border-left: 3px solid var(--accent-primary);
+  background: var(--bg-subtle);
   border-radius: 0 0.75rem 0.75rem 0;
-  color: #4A4740;
+  color: var(--text-secondary);
 }
 
 .lesson-prose :not(pre) > code {
-  background: #F3F0E9;
-  color: #8F4229;
+  background: var(--bg-muted);
+  color: var(--accent-primary-ink);
   padding: 0.15rem 0.4rem;
   border-radius: 0.375rem;
   font-size: 0.85em;
-  border: 1px solid #E6E2D8;
+  border: 1px solid var(--border-subtle);
 }
 
 .lesson-prose pre {
-  background: #FAF8F4;
-  border: 1px solid #E6E2D8;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.75rem;
   padding: 0.875rem 1rem;
   overflow-x: auto;
@@ -162,7 +308,7 @@
   background: transparent;
   padding: 0;
   border: none;
-  color: #191918;
+  color: var(--text-primary);
 }
 
 .lesson-prose table {
@@ -176,15 +322,15 @@
 
 .lesson-prose th,
 .lesson-prose td {
-  border: 1px solid #E6E2D8;
+  border: 1px solid var(--border-subtle);
   padding: 0.55rem 0.75rem;
   text-align: left;
   white-space: nowrap;
 }
 
 .lesson-prose th {
-  background: #FAF8F4;
-  color: #191918;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -200,43 +346,43 @@
 
 .katex {
   font-size: 1.02em;
-  color: #191918;
+  color: var(--text-primary);
 }
 
-/* Warm Editorial Highlight.js light theme tokens */
+/* Warm Editorial Highlight.js theme tokens */
 .hljs-keyword,
 .hljs-selector-tag,
 .hljs-built_in {
-  color: #9E472A;
+  color: var(--code-keyword);
   font-weight: 500;
 }
 
 .hljs-string,
 .hljs-attr {
-  color: #356343;
+  color: var(--code-string);
 }
 
 .hljs-number,
 .hljs-literal {
-  color: #9A5B13;
+  color: var(--code-number);
 }
 
 .hljs-title,
 .hljs-function .hljs-title {
-  color: #2B5973;
+  color: var(--code-fn);
 }
 
 .hljs-comment {
-  color: #8B867C;
+  color: var(--code-comment);
   font-style: italic;
 }
 
 .hljs-params,
 .hljs-variable {
-  color: #191918;
+  color: var(--text-primary);
 }
 
 .hljs-operator,
 .hljs-punctuation {
-  color: #68655E;
+  color: var(--text-secondary);
 }

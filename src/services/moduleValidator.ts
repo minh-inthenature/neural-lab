@@ -209,8 +209,9 @@ export function validateAndSanitizeModule(params: {
   mode: GenerationMode;
   topicClassification?: TopicClassification;
   collectionName?: string;
+  parentNodeId?: string;
 }): DynamicModule {
-  const { raw, verifiedReferences, mode, topicClassification, collectionName } = params;
+  const { raw, verifiedReferences, mode, topicClassification, collectionName, parentNodeId } = params;
   const now = Date.now();
   const id = asString(raw?.id, `dyn-${now}`);
   const warnings: string[] = [];
@@ -336,6 +337,7 @@ export function validateAndSanitizeModule(params: {
     ),
     prerequisites: asStringArray(raw?.prerequisites),
     relatedCurriculumIds,
+    ...(parentNodeId ? { parentNodeId } : {}),
     collectionName: asString(collectionName || raw?.collectionName, topicCategory),
     lessons,
     codingChallenges,

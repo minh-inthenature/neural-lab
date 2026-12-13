@@ -56,59 +56,57 @@ function dlPythonCompletionSource(context: CompletionContext) {
   };
 }
 
-const neuralEditorialTheme = EditorView.theme(
-  {
-    '&': {
-      backgroundColor: '#FAF8F4',
-      color: '#191918',
-      fontSize: '13.5px',
-      fontFamily: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
-    },
-    '.cm-content': {
-      caretColor: '#C86D51',
-      padding: '10px 0',
-      minHeight: '180px',
-    },
-    '.cm-gutters': {
-      backgroundColor: '#F3F0E9',
-      color: '#9C988E',
-      borderRight: '1px solid #E6E2D8',
-      userSelect: 'none',
-    },
-    '.cm-activeLineGutter': {
-      backgroundColor: '#EAE5DB',
-      color: '#191918',
-    },
-    '.cm-activeLine': {
-      backgroundColor: 'rgba(200, 109, 81, 0.06)',
-    },
-    '.cm-selectionBackground, ::selection': {
-      backgroundColor: 'rgba(200, 109, 81, 0.18) !important',
-    },
-    '.cm-cursor': {
-      borderLeftColor: '#191918',
-      borderLeftWidth: '2px',
-    },
-    '&.cm-focused': {
-      outline: 'none',
-    },
-    '.cm-scroller': {
-      overflow: 'auto',
-      lineHeight: '1.6',
-    },
+const neuralEditorialTheme = EditorView.theme({
+  '&': {
+    backgroundColor: 'var(--bg-subtle)',
+    color: 'var(--text-primary)',
+    fontSize: '13.5px',
+    fontFamily: 'var(--font-mono)',
+    fontVariantNumeric: 'tabular-nums',
   },
-  { dark: false }
-);
+  '.cm-content': {
+    caretColor: 'var(--accent-primary)',
+    padding: '10px 0',
+    minHeight: '180px',
+  },
+  '.cm-gutters': {
+    backgroundColor: 'var(--bg-muted)',
+    color: 'var(--text-muted)',
+    borderRight: '1px solid var(--border-subtle)',
+    userSelect: 'none',
+  },
+  '.cm-activeLineGutter': {
+    backgroundColor: 'var(--bg-hover)',
+    color: 'var(--text-primary)',
+  },
+  '.cm-activeLine': {
+    backgroundColor: 'var(--accent-primary-soft)',
+  },
+  '.cm-selectionBackground, ::selection': {
+    backgroundColor: 'var(--accent-primary-border) !important',
+  },
+  '.cm-cursor': {
+    borderLeftColor: 'var(--text-primary)',
+    borderLeftWidth: '2px',
+  },
+  '&.cm-focused': {
+    outline: 'none',
+  },
+  '.cm-scroller': {
+    overflow: 'auto',
+    lineHeight: '1.6',
+  },
+});
 
 const neuralEditorialHighlightStyle = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#9E472A', fontWeight: '500' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#2B5973' },
-  { tag: [tags.definition(tags.variableName), tags.className], color: '#191918', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#356343' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#9A5B13' },
-  { tag: tags.comment, color: '#8B867C', fontStyle: 'italic' },
-  { tag: [tags.operator, tags.punctuation], color: '#68655E' },
-  { tag: tags.variableName, color: '#191918' },
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: 'var(--code-keyword)', fontWeight: '500' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: 'var(--code-fn)' },
+  { tag: [tags.definition(tags.variableName), tags.className], color: 'var(--text-primary)', fontWeight: '600' },
+  { tag: [tags.string, tags.special(tags.string)], color: 'var(--code-string)' },
+  { tag: [tags.number, tags.bool, tags.null], color: 'var(--code-number)' },
+  { tag: tags.comment, color: 'var(--code-comment)', fontStyle: 'italic' },
+  { tag: [tags.operator, tags.punctuation], color: 'var(--text-secondary)' },
+  { tag: tags.variableName, color: 'var(--text-primary)' },
 ]);
 
 const QUICK_KEYS: Array<{ label: string; insert: string }> = [
@@ -203,21 +201,21 @@ export function CodeEditor({
   };
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#E6E2D8] bg-[#FAF8F4]">
+    <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
       <div
         ref={hostRef}
         style={{ minHeight: `${minHeight}px`, maxHeight: `${maxHeight}px` }}
         className="overflow-y-auto"
       />
       {showMobileBar && !readOnly && (
-        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[#E6E2D8] bg-[#F3F0E9] px-2.5 py-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-[var(--border-subtle)] bg-[var(--bg-muted)] px-2.5 py-2">
           {QUICK_KEYS.map((item) => (
             <button
               key={item.label}
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => insertToken(item.insert)}
-              className="min-h-[32px] min-w-[34px] shrink-0 rounded-lg border border-[#DCD7CD] bg-white px-2.5 font-mono text-xs font-medium text-[#191918] active:scale-95 active:bg-[#EFECE6]"
+              className="min-h-[32px] min-w-[34px] shrink-0 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-card)] px-2.5 font-mono text-xs font-medium text-[var(--text-primary)] active:scale-95 active:bg-[var(--bg-hover)]"
             >
               {item.label}
             </button>

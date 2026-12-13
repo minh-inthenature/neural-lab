@@ -62,7 +62,7 @@ export function DynamicLessonPage() {
         action={
           <Link
             to="/learn?tab=library"
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[#191918] px-4 text-xs font-medium text-white"
+            className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)]"
           >
             Back to Library
           </Link>
@@ -127,7 +127,7 @@ export function DynamicLessonPage() {
       <div className="flex items-center justify-between gap-2">
         <Link
           to={`/learn/module/${mod.id}`}
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DCD7CD] bg-white px-3.5 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Module
@@ -139,7 +139,7 @@ export function DynamicLessonPage() {
             disabled={!isOnline || regenerating}
             onClick={handleRegenerate}
             title="Regenerate lesson"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#DCD7CD] bg-white text-[#68655E] disabled:opacity-45"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-secondary)] disabled:opacity-45"
           >
             {regenerating ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -153,11 +153,11 @@ export function DynamicLessonPage() {
             onClick={() => toggleLessonBookmark(progressKey)}
             className={`inline-flex min-h-[38px] items-center gap-1 rounded-full border px-3 text-xs font-medium ${
               isBookmarked
-                ? 'border-[#E9D3C7] bg-[#F8EFEA] text-[#9E472A]'
-                : 'border-[#DCD7CD] bg-white text-[#191918]'
+                ? 'border-[var(--accent-primary-border)] bg-[var(--accent-primary-soft)] text-[var(--accent-primary-ink)]'
+                : 'border-[var(--border-strong)] bg-[var(--bg-card)] text-[var(--text-primary)]'
             }`}
           >
-            <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-[#C86D51]' : ''}`} />
+            <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? 'fill-[var(--accent-primary)]' : ''}`} />
             {isBookmarked ? 'Saved' : 'Save'}
           </button>
 
@@ -178,7 +178,7 @@ export function DynamicLessonPage() {
                   : 'Learner is currently studying this dynamic lesson.',
               })
             }
-            className="inline-flex min-h-[38px] items-center rounded-full border border-[#DCD7CD] bg-white px-3.5 text-xs font-medium text-[#191918]"
+            className="inline-flex min-h-[38px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)]"
           >
             Ask AI
           </button>
@@ -186,7 +186,7 @@ export function DynamicLessonPage() {
       </div>
 
       {regenError && (
-        <div className="rounded-xl border border-[#EBCBC9] bg-[#FBEFEF] p-3 text-xs text-[#9F3630]">
+        <div className="rounded-xl border border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] p-3 text-xs text-[var(--accent-danger)]">
           {regenError}
         </div>
       )}
@@ -196,27 +196,27 @@ export function DynamicLessonPage() {
           <Badge variant={lesson.provenance === 'original_paper_claim' ? 'success' : 'accent'}>
             {provenanceLabel}
           </Badge>
-          <span className="inline-flex items-center gap-1 font-mono text-xs text-[#9C988E]">
+          <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-muted)]">
             <Clock className="h-3.5 w-3.5" />
             {lesson.estimatedMinutes}m
           </span>
           {isCompleted && <Badge variant="success">Completed</Badge>}
         </div>
 
-        <h1 className="mt-3 font-serif text-[26px] font-medium leading-tight tracking-tight text-[#191918]">
+        <h1 className="mt-3 font-serif text-[26px] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)]">
           {lesson.title}
         </h1>
-        <p className="mt-1.5 text-xs text-[#68655E]">{lesson.subtitle}</p>
+        <p className="mt-1.5 text-xs font-medium text-[var(--text-secondary)]">{lesson.subtitle}</p>
 
         {lesson.keyTakeaways.length > 0 && (
-          <div className="mt-4 rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-4">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+          <div className="mt-4 rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
               Key Takeaways
             </div>
-            <ul className="mt-2 space-y-1.5 text-xs text-[#373530]">
+            <ul className="mt-2 space-y-1.5 text-xs text-[var(--text-prose)]">
               {lesson.keyTakeaways.map((k) => (
                 <li key={k} className="flex items-start gap-2">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C86D51]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-primary)]" />
                   <span>{k}</span>
                 </li>
               ))}
@@ -231,7 +231,7 @@ export function DynamicLessonPage() {
 
       {lesson.knowledgeChecks.length > 0 && (
         <section className="space-y-3.5">
-          <h2 className="font-serif text-lg font-medium text-[#191918]">
+          <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
             Knowledge Checks
           </h2>
           {lesson.knowledgeChecks.map((kc, idx) => {
@@ -241,19 +241,19 @@ export function DynamicLessonPage() {
 
             return (
               <div key={kc.id} className="nl-card p-4 sm:p-5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                   Check {idx + 1} of {lesson.knowledgeChecks.length}
                 </div>
-                <p className="mt-1.5 text-sm font-medium text-[#191918]">{kc.question}</p>
+                <p className="mt-1.5 text-sm font-medium text-[var(--text-primary)]">{kc.question}</p>
                 <div className="mt-3 space-y-2">
                   {kc.options.map((opt, optIdx) => {
                     const isPicked = selected === optIdx;
                     const isRight = optIdx === kc.correctIndex;
                     let cls =
-                      'border-[#E6E2D8] bg-[#FAF8F4] text-[#373530] hover:border-[#191918]';
+                      'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-prose)] hover:border-[var(--text-primary)]';
                     if (answered) {
-                      if (isRight) cls = 'border-[#D3E3D8] bg-[#EEF5F0] text-[#356343] font-medium';
-                      else if (isPicked) cls = 'border-[#EBCBC9] bg-[#FBEFEF] text-[#9F3630]';
+                      if (isRight) cls = 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)] font-medium';
+                      else if (isPicked) cls = 'border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] text-[var(--accent-danger)]';
                     }
                     return (
                       <button
@@ -286,8 +286,8 @@ export function DynamicLessonPage() {
                   <div
                     className={`mt-3 rounded-xl border p-3 text-xs ${
                       isCorrect
-                        ? 'border-[#D3E3D8] bg-[#EEF5F0] text-[#356343]'
-                        : 'border-[#EEDBB8] bg-[#FBF4E8] text-[#9A5B13]'
+                        ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)]'
+                        : 'border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] text-[var(--accent-amber-ink)]'
                     }`}
                   >
                     <strong>{isCorrect ? 'Correct: ' : 'Explanation: '}</strong>
@@ -302,12 +302,12 @@ export function DynamicLessonPage() {
 
       {attachedRefs.length > 0 && (
         <section className="nl-card overflow-hidden">
-          <div className="border-b border-[#EFECE6] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#68655E]">
+          <div className="border-b border-[var(--border-divider)] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Lesson References
           </div>
-          <div className="divide-y divide-[#EFECE6]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {attachedRefs.map((ref) => (
-              <div key={ref.id} className="flex items-center justify-between gap-2 px-4 py-3 text-xs text-[#191918]">
+              <div key={ref.id} className="flex items-center justify-between gap-2 px-4 py-3 text-xs text-[var(--text-primary)]">
                 <span className="truncate">{ref.title}</span>
                 {ref.verified ? (
                   <Badge variant="success">
@@ -329,8 +329,8 @@ export function DynamicLessonPage() {
         }
         className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full text-xs font-medium transition ${
           isCompleted
-            ? 'border border-[#D3E3D8] bg-[#EEF5F0] text-[#356343]'
-            : 'bg-[#191918] text-white hover:bg-[#2F2F2D]'
+            ? 'border border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)] text-[var(--accent-sage-ink)]'
+            : 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:bg-[var(--btn-primary-hover)]'
         }`}
       >
         <CheckCircle2 className="h-4 w-4" />

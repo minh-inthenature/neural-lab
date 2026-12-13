@@ -44,10 +44,10 @@ export function OptimizationViz() {
     <div className="space-y-4">
       <section className="nl-card p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-serif text-base font-medium text-[#191918]">
+          <h3 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Quantization, Pruning &amp; Distillation
           </h3>
-          <span className="font-mono text-[11px] font-medium text-[#356343]">
+          <span className="font-mono text-[11px] font-medium text-[var(--accent-sage-ink)]">
             {compressionRatio.toFixed(1)}× smaller
           </span>
         </div>
@@ -60,8 +60,8 @@ export function OptimizationViz() {
               onClick={() => setPrecision(mode)}
               className={`min-h-[36px] rounded-full border text-xs font-semibold ${
                 precision === mode
-                  ? 'border-[#191918] bg-[#191918] text-white'
-                  : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                  ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
               }`}
             >
               {mode}
@@ -71,7 +71,7 @@ export function OptimizationViz() {
 
         <div className="space-y-2.5 text-xs">
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Base model: {paramsMillions}M params</span>
+            <span className="text-[var(--text-secondary)]">Base model: {paramsMillions}M params</span>
             <input
               type="range"
               min="10"
@@ -79,11 +79,11 @@ export function OptimizationViz() {
               step="10"
               value={paramsMillions}
               onChange={(e) => setParamsMillions(Number(e.target.value))}
-              className="w-40 accent-[#191918]"
+              className="w-40 accent-[var(--text-primary)]"
             />
           </label>
           <label className="flex items-center justify-between gap-3">
-            <span className="text-[#68655E]">Pruning sparsity: {sparsityPct}%</span>
+            <span className="text-[var(--text-secondary)]">Pruning sparsity: {sparsityPct}%</span>
             <input
               type="range"
               min="0"
@@ -91,11 +91,11 @@ export function OptimizationViz() {
               step="10"
               value={sparsityPct}
               onChange={(e) => setSparsityPct(Number(e.target.value))}
-              className="w-40 accent-[#191918]"
+              className="w-40 accent-[var(--text-primary)]"
             />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#68655E]">Knowledge Distillation</span>
+            <span className="text-[var(--text-secondary)]">Knowledge Distillation</span>
             <div className="flex gap-1.5">
               {([1, 2, 4] as const).map((f) => (
                 <button
@@ -104,8 +104,8 @@ export function OptimizationViz() {
                   onClick={() => setDistillFactor(f)}
                   className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${
                     distillFactor === f
-                      ? 'border-[#191918] bg-[#191918] text-white'
-                      : 'border-[#E6E2D8] bg-[#FAF8F4] text-[#68655E]'
+                      ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
                   }`}
                 >
                   {f === 1 ? 'Teacher' : `${f}× Student`}
@@ -115,27 +115,27 @@ export function OptimizationViz() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3 text-center">
+        <div className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3 text-center">
           <div>
-            <div className="text-[10px] text-[#68655E]">Size (Est.)</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#191918]">
+            <div className="text-[10px] text-[var(--text-secondary)]">Size (Est.)</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
               {quantizedMb.toFixed(1)} MB
             </div>
-            <div className="text-[10px] text-[#9C988E]">vs {rawFp32Mb} MB</div>
+            <div className="text-[10px] text-[var(--text-muted)]">vs {rawFp32Mb} MB</div>
           </div>
           <div>
-            <div className="text-[10px] text-[#68655E]">Est. Speedup</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#356343]">
+            <div className="text-[10px] text-[var(--text-secondary)]">Est. Speedup</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--accent-sage-ink)]">
               {relativeSpeedup.toFixed(1)}×
             </div>
-            <div className="text-[10px] text-[#9C988E]">relative MACs</div>
+            <div className="text-[10px] text-[var(--text-muted)]">relative MACs</div>
           </div>
           <div>
-            <div className="text-[10px] text-[#68655E]">Quant MSE</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold text-[#9E472A]">
+            <div className="text-[10px] text-[var(--text-secondary)]">Quant MSE</div>
+            <div className="mt-0.5 font-mono text-sm font-semibold text-[var(--accent-primary-ink)]">
               {mse === 0 ? '0' : mse.toExponential(1)}
             </div>
-            <div className="text-[10px] text-[#9C988E]">rounding error</div>
+            <div className="text-[10px] text-[var(--text-muted)]">rounding error</div>
           </div>
         </div>
       </section>

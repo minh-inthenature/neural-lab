@@ -99,7 +99,7 @@ export function ChallengeDetailPage() {
         action={
           <Link
             to="/practice"
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[#191918] px-4 text-xs font-medium text-white"
+            className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--btn-primary-bg)] px-4 text-xs font-medium text-[var(--btn-primary-text)]"
           >
             Back to Practice
           </Link>
@@ -255,7 +255,7 @@ export function ChallengeDetailPage() {
       <div className="flex items-center justify-between gap-2">
         <Link
           to="/practice"
-          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#DCD7CD] bg-white px-3.5 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Practice
@@ -280,7 +280,7 @@ export function ChallengeDetailPage() {
               'Give me a small guiding hint without spoiling the answer.'
             )
           }
-          className="inline-flex min-h-[38px] items-center rounded-full border border-[#DCD7CD] bg-white px-3.5 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+          className="inline-flex min-h-[38px] items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
         >
           Tutor Hint
         </button>
@@ -301,13 +301,13 @@ export function ChallengeDetailPage() {
           >
             {challenge.difficulty}
           </Badge>
-          <span className="inline-flex items-center gap-1 font-mono text-xs text-[#9C988E]">
+          <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-muted)]">
             <Clock className="h-3.5 w-3.5" />
             {challenge.estimatedMinutes} min
           </span>
           {isSolved && <Badge variant="success">Solved</Badge>}
         </div>
-        <h1 className="mt-3 font-serif text-[22px] font-medium leading-snug text-[#191918]">
+        <h1 className="mt-3 font-serif text-[22px] font-semibold leading-[1.24] tracking-[-0.02em] text-[var(--text-primary)]">
           {challenge.title}
         </h1>
         <div className="mt-3">
@@ -324,7 +324,7 @@ export function ChallengeDetailPage() {
       {challenge.hints.length > 0 && (
         <section className="nl-card p-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#9A5B13]">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-amber-ink)]">
               <Lightbulb className="h-4 w-4" />
               Progressive Hints ({hintsShown}/{challenge.hints.length})
             </div>
@@ -334,7 +334,7 @@ export function ChallengeDetailPage() {
                 onClick={() =>
                   setHintsShown((n) => Math.min(challenge.hints.length, n + 1))
                 }
-                className="min-h-[32px] rounded-full border border-[#EEDBB8] bg-[#FBF4E8] px-3 text-xs font-medium text-[#9A5B13]"
+                className="min-h-[32px] rounded-full border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] px-3 text-xs font-medium text-[var(--accent-amber-ink)]"
               >
                 Reveal Hint {hintsShown + 1}
               </button>
@@ -345,9 +345,9 @@ export function ChallengeDetailPage() {
               {challenge.hints.slice(0, hintsShown).map((hint, idx) => (
                 <div
                   key={hint}
-                  className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] px-3.5 py-2.5 text-xs leading-relaxed text-[#373530]"
+                  className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-prose)]"
                 >
-                  <span className="font-semibold text-[#9A5B13]">Hint {idx + 1}: </span>
+                  <span className="font-semibold text-[var(--accent-amber-ink)]">Hint {idx + 1}: </span>
                   {hint}
                 </div>
               ))}
@@ -360,7 +360,7 @@ export function ChallengeDetailPage() {
       {challenge.mode === 'python' && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-[#68655E]">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">
               Python 3 (Pyodide ·{' '}
               {runtimeStatus === 'loading'
                 ? 'Loading WASM...'
@@ -373,7 +373,7 @@ export function ChallengeDetailPage() {
               <button
                 type="button"
                 onClick={() => navigate('/lab', { state: { preloadCode: code } })}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCD7CD] bg-white px-3 text-xs font-medium text-[#191918] hover:bg-[#FAF8F4]"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
               >
                 <Code2 className="h-3.5 w-3.5" />
                 Open in Lab
@@ -381,7 +381,7 @@ export function ChallengeDetailPage() {
               <button
                 type="button"
                 onClick={() => setCode(challenge.starterCode)}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[#DCD7CD] bg-white px-3 text-xs font-medium text-[#68655E] hover:text-[#191918]"
+                className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] px-3 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -395,7 +395,7 @@ export function ChallengeDetailPage() {
             type="button"
             disabled={running}
             onClick={handleRunPythonTests}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#191918] text-xs font-medium text-white transition hover:bg-[#2F2F2D] disabled:opacity-60"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:opacity-60"
           >
             {running ? (
               <>
@@ -425,8 +425,8 @@ export function ChallengeDetailPage() {
                 onClick={() => setSelectedChoice(opt.id)}
                 className={`min-h-[48px] w-full rounded-2xl border p-4 text-left text-xs leading-relaxed transition ${
                   active
-                    ? 'border-[#191918] bg-[#FAF8F4] font-medium text-[#191918] ring-1 ring-[#191918]'
-                    : 'border-[#E6E2D8] bg-white text-[#373530] hover:border-[#DCD7CD]'
+                    ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)] font-medium text-[var(--text-primary)] ring-1 ring-[var(--text-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-prose)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {opt.label}
@@ -437,7 +437,7 @@ export function ChallengeDetailPage() {
             type="button"
             disabled={!selectedChoice}
             onClick={handleSubmitNonCode}
-            className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#191918] text-xs font-medium text-white transition hover:bg-[#2F2F2D] disabled:opacity-45"
+            className="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:opacity-45"
           >
             Submit Answer
           </button>
@@ -452,13 +452,13 @@ export function ChallengeDetailPage() {
             value={numericAnswer}
             onChange={(e) => setNumericAnswer(e.target.value)}
             placeholder={challenge.placeholder ?? 'Enter your answer'}
-            className="min-h-[48px] w-full rounded-xl border border-[#DCD7CD] bg-white px-4 font-mono text-sm text-[#191918] placeholder-[#9C988E] focus:border-[#191918] focus:outline-none"
+            className="min-h-[48px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 font-mono text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
           />
           <button
             type="button"
             disabled={!numericAnswer.trim()}
             onClick={handleSubmitNonCode}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#191918] text-xs font-medium text-white transition hover:bg-[#2F2F2D] disabled:opacity-45"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-[var(--btn-primary-bg)] text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:opacity-45"
           >
             Check Answer
           </button>
@@ -470,40 +470,40 @@ export function ChallengeDetailPage() {
         <section
           className={`space-y-3 rounded-2xl border p-4 ${
             evaluation.passed
-              ? 'border-[#D3E3D8] bg-[#EEF5F0]'
-              : 'border-[#EBCBC9] bg-[#FBEFEF]'
+              ? 'border-[var(--accent-sage-border)] bg-[var(--accent-sage-soft)]'
+              : 'border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)]'
           }`}
         >
           <div className="flex items-center gap-2 text-sm font-semibold">
             {evaluation.passed ? (
               <>
-                <CheckCircle2 className="h-5 w-5 text-[#356343]" />
-                <span className="text-[#356343]">Passed</span>
+                <CheckCircle2 className="h-5 w-5 text-[var(--accent-sage-ink)]" />
+                <span className="text-[var(--accent-sage-ink)]">Passed</span>
               </>
             ) : (
               <>
-                <XCircle className="h-5 w-5 text-[#9F3630]" />
-                <span className="text-[#9F3630]">Needs Attention</span>
+                <XCircle className="h-5 w-5 text-[var(--accent-danger)]" />
+                <span className="text-[var(--accent-danger)]">Needs Attention</span>
               </>
             )}
           </div>
-          <p className="text-xs text-[#191918]">{evaluation.feedback}</p>
+          <p className="text-xs text-[var(--text-primary)]">{evaluation.feedback}</p>
 
           {evaluation.testResults && evaluation.testResults.length > 0 && (
             <div className="space-y-1.5">
               {evaluation.testResults.map((tr) => (
                 <div
                   key={tr.id}
-                  className="rounded-xl border border-[#E6E2D8] bg-white px-3 py-2 text-xs"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-[#191918]">{tr.name}</span>
+                    <span className="font-medium text-[var(--text-primary)]">{tr.name}</span>
                     <Badge variant={tr.passed ? 'success' : 'danger'}>
                       {tr.passed ? 'PASS' : 'FAIL'}
                     </Badge>
                   </div>
                   {tr.error && (
-                    <pre className="mt-1.5 overflow-x-auto font-mono text-[11px] text-[#9F3630]">
+                    <pre className="mt-1.5 overflow-x-auto font-mono text-[11px] text-[var(--accent-danger)]">
                       {tr.error}
                     </pre>
                   )}
@@ -513,30 +513,30 @@ export function ChallengeDetailPage() {
           )}
 
           {evaluation.stdout && (
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#68655E]">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Stdout
               </div>
-              <pre className="mt-1 overflow-x-auto font-mono text-xs text-[#191918]">
+              <pre className="mt-1 overflow-x-auto font-mono text-xs text-[var(--text-primary)]">
                 {evaluation.stdout}
               </pre>
             </div>
           )}
 
           {evaluation.stderr && (
-            <div className="rounded-xl border border-[#EBCBC9] bg-white p-3">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9F3630]">
+            <div className="rounded-xl border border-[var(--accent-danger-border)] bg-[var(--bg-card)] p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-danger)]">
                 Stderr
               </div>
-              <pre className="mt-1 overflow-x-auto font-mono text-xs text-[#9F3630]">
+              <pre className="mt-1 overflow-x-auto font-mono text-xs text-[var(--accent-danger)]">
                 {evaluation.stderr}
               </pre>
             </div>
           )}
 
           {(evaluation.passed || attempts.length >= 2) && (
-            <div className="rounded-xl border border-[#E6E2D8] bg-white p-3.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9E472A]">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-primary-ink)]">
                 Explanation
               </div>
               <div className="mt-1.5 text-xs">
@@ -550,14 +550,14 @@ export function ChallengeDetailPage() {
       {/* Attempt History */}
       {attempts.length > 0 && (
         <section className="nl-card overflow-hidden">
-          <div className="border-b border-[#EFECE6] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#68655E]">
+          <div className="border-b border-[var(--border-divider)] px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Recent Attempts ({attempts.length})
           </div>
-          <div className="divide-y divide-[#EFECE6]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {attempts.slice(0, 4).map((att) => (
               <div
                 key={att.id}
-                className="flex items-center justify-between px-4 py-3 text-xs text-[#373530]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-[var(--text-prose)]"
               >
                 <span className="font-mono text-[11px]">
                   {new Date(att.createdAt).toLocaleString()}

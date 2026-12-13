@@ -26,8 +26,8 @@ export function VisualLabsView() {
             onClick={() => setTab(item.id)}
             className={`min-h-[34px] shrink-0 rounded-full border px-3.5 text-xs font-medium transition ${
               tab === item.id
-                ? 'border-[#191918] bg-[#191918] text-white'
-                : 'border-[#E6E2D8] bg-white text-[#68655E] hover:text-[#191918]'
+                ? 'border-[var(--text-primary)] bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {item.label}

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, CheckCircle2, Download, Loader2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Download, Loader2, Sun, Trees } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { AIConfigPanel } from '../components/ai/AIConfigPanel';
 import { MarkdownRenderer } from '../components/common/MarkdownRenderer';
 import { findTopicById } from '../data/curriculum';
 import { db, type StudyMaterialRecord } from '../db/database';
@@ -10,7 +11,9 @@ import {
   getLocalDateKey,
   resetAllLocalData,
 } from '../db/helpers';
+import { useAIConfig } from '../hooks/useAIConfig';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import { useTheme } from '../hooks/useTheme';
 import {
   computeTopicMastery,
   detectRepeatedMistakes,
@@ -23,6 +26,9 @@ import type { RuntimeStatus } from '../types/python';
 
 export function ProfilePage() {
   const isOnline = useOnlineStatus();
+  const location = useLocation();
+  const { config: userAIConfig } = useAIConfig();
+  const { theme, setTheme } = useTheme();
   const [aiHealth, setAiHealth] = useState<AIHealthStatus | null>(null);
   const [runtimeStatus, setRuntimeStatus] = useState<RuntimeStatus>(
     pythonRuntime.getStatus()
@@ -50,13 +56,24 @@ export function ProfilePage() {
     []
   );
 
-  useEffect(() => {
-    const unsub = pythonRuntime.subscribe(setRuntimeStatus);
+  const refreshHealth = useCallback(() => {
     if (isOnline) {
       fetchAIHealth().then(setAiHealth);
     }
-    return unsub;
   }, [isOnline]);
+
+  useEffect(() => {
+    const unsub = pythonRuntime.subscribe(setRuntimeStatus);
+    refreshHealth();
+    return unsub;
+  }, [refreshHealth]);
+
+  useEffect(() => {
+    if (location.hash === '#ai-configuration') {
+      const el = document.getElementById('ai-configuration');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [location.hash]);
 
   const completedLessons = lessonProgress.filter((p) => p.status === 'completed');
   const bookmarkedLessons = lessonProgress.filter((p) => p.bookmarked);
@@ -105,10 +122,10 @@ export function ProfilePage() {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="font-serif text-[28px] font-medium leading-tight tracking-tight text-[#191918]">
+        <h1 className="font-serif text-[28px] font-semibold leading-[1.22] tracking-[-0.02em] text-[var(--text-primary)]">
           Profile &amp; Progress
         </h1>
-        <p className="mt-1 text-xs text-[#68655E]">
+        <p className="mt-1 text-xs font-medium text-[var(--text-secondary)]">
           Stored locally on your device in IndexedDB.
         </p>
       </header>
@@ -116,49 +133,127 @@ export function ProfilePage() {
       {/* 2x2 Editorial Stat Cards */}
       <section className="grid grid-cols-2 gap-3.5">
         <div className="nl-card p-4">
-          <div className="text-xs font-medium text-[#68655E]">Streak</div>
-          <div className="mt-2 font-serif text-[30px] font-normal leading-none text-[#191918]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">Streak</div>
+          <div className="mt-2 font-mono tabular-nums text-[28px] font-semibold leading-none text-[var(--text-primary)]">
             {streak}d
           </div>
         </div>
 
         <div className="nl-card p-4">
-          <div className="text-xs font-medium text-[#68655E]">Lessons Done</div>
-          <div className="mt-2 font-serif text-[30px] font-normal leading-none text-[#191918]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">Lessons Done</div>
+          <div className="mt-2 font-mono tabular-nums text-[28px] font-semibold leading-none text-[var(--text-primary)]">
             {completedLessons.length}
           </div>
         </div>
 
         <div className="nl-card p-4">
-          <div className="text-xs font-medium text-[#68655E]">Challenges Solved</div>
-          <div className="mt-2 font-serif text-[30px] font-normal leading-none text-[#191918]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">Challenges Solved</div>
+          <div className="mt-2 font-mono tabular-nums text-[28px] font-semibold leading-none text-[var(--text-primary)]">
             {solvedChallengeIds.size}
           </div>
         </div>
 
         <div className="nl-card p-4">
-          <div className="text-xs font-medium text-[#68655E]">Saved Snippets</div>
-          <div className="mt-2 font-serif text-[30px] font-normal leading-none text-[#191918]">
+          <div className="text-xs font-medium text-[var(--text-secondary)]">Saved Snippets</div>
+          <div className="mt-2 font-mono tabular-nums text-[28px] font-semibold leading-none text-[var(--text-primary)]">
             {snippets.length}
           </div>
         </div>
       </section>
 
+      {/* Appearance / Theme Preset */}
+      <section className="nl-card p-5 space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
+              Appearance &amp; Theme
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Choose an editorial palette tailored for daytime or late-night study.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={() => setTheme('cream')}
+            aria-pressed={theme === 'cream'}
+            className={`flex flex-col gap-2 rounded-2xl border p-3.5 text-left transition ${
+              theme === 'cream'
+                ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Sun className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                Warm Cream
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="h-3 w-3 rounded-full border border-[#DCD7CD] bg-[#F6F4EF]" />
+                <span className="h-3 w-3 rounded-full bg-[#C86D51]" />
+                <span className="h-3 w-3 rounded-full bg-[#4A7C59]" />
+              </span>
+            </div>
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              Warm ivory paper &amp; ink
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTheme('forest')}
+            aria-pressed={theme === 'forest'}
+            className={`flex flex-col gap-2 rounded-2xl border p-3.5 text-left transition ${
+              theme === 'forest'
+                ? 'border-[var(--text-primary)] bg-[var(--bg-subtle)] ring-1 ring-[var(--text-primary)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                <Trees className="h-3.5 w-3.5 text-[var(--accent-sage)]" />
+                Warm Forest
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="h-3 w-3 rounded-full border border-[#2C3B32] bg-[#121915]" />
+                <span className="h-3 w-3 rounded-full bg-[#7CA386]" />
+                <span className="h-3 w-3 rounded-full bg-[#C87D55]" />
+              </span>
+            </div>
+            <span className="text-[11px] text-[var(--text-secondary)]">
+              Pine charcoal &amp; parchment
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* AI Configuration (BYOK) */}
+      <section id="ai-configuration">
+        <AIConfigPanel
+          variant="card"
+          serverHealth={aiHealth}
+          onSaved={refreshHealth}
+          onCleared={refreshHealth}
+        />
+      </section>
+
       {/* Learning Analytics */}
       <section className="nl-card p-5 space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-serif text-lg font-medium text-[#191918]">
+          <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
             Learning Analytics
           </h2>
-          <div className="font-mono text-[11px] text-[#68655E]">
+          <div className="font-mono text-[11px] text-[var(--text-secondary)]">
             {overallAccuracy !== null ? `${overallAccuracy}% accuracy` : 'No attempts yet'}
             {retentionRate !== null ? ` · ${retentionRate}% retention` : ''}
           </div>
         </div>
 
         {/* 7-Day Activity */}
-        <div className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3.5">
-          <div className="mb-3 text-[11px] font-medium text-[#68655E]">
+        <div className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3.5">
+          <div className="mb-3 text-[11px] font-medium text-[var(--text-secondary)]">
             Last 7 Days Activity
           </div>
           <div className="grid h-16 grid-cols-7 items-end gap-2.5">
@@ -168,13 +263,13 @@ export function ProfilePage() {
                 className="flex h-full flex-col items-center justify-end gap-1.5"
               >
                 <div
-                  className="w-full rounded-t bg-[#C86D51] transition-all"
+                  className="w-full rounded-t bg-[var(--accent-primary)] transition-all"
                   style={{
                     height: `${day.count === 0 ? 8 : Math.max(20, (day.count / maxDayCount) * 100)}%`,
                     opacity: day.count === 0 ? 0.18 : 0.85,
                   }}
                 />
-                <span className="text-[10px] font-medium text-[#9C988E]">
+                <span className="text-[10px] font-medium text-[var(--text-muted)]">
                   {day.label}
                 </span>
               </div>
@@ -188,12 +283,12 @@ export function ProfilePage() {
             {mistakeInsights.map((ins) => (
               <div
                 key={ins.tag}
-                className="rounded-xl border border-[#EEDBB8] bg-[#FBF4E8] p-3.5 text-xs text-[#6B4212] space-y-1.5"
+                className="rounded-xl border border-[var(--accent-amber-border)] bg-[var(--accent-amber-soft)] p-3.5 text-xs text-[var(--accent-amber-ink)] space-y-1.5"
               >
                 <p className="leading-relaxed">{ins.message}</p>
                 <Link
                   to={ins.recommendedRoute}
-                  className="inline-flex items-center gap-1 font-semibold text-[#9A5B13] hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-amber-ink)] hover:underline"
                 >
                   {ins.recommendedLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -205,36 +300,36 @@ export function ProfilePage() {
 
         {/* Topic Mastery Map */}
         <div className="space-y-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#9C988E]">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Topic Mastery Map
           </div>
           <div className="space-y-2.5">
             {mastery.map((m) => (
               <div key={m.category} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#191918]">{m.category}</span>
+                  <span className="font-medium text-[var(--text-primary)]">{m.category}</span>
                   <span
                     className={`font-mono text-[11px] ${
                       m.status === 'strong'
-                        ? 'text-[#356343]'
+                        ? 'text-[var(--accent-sage-ink)]'
                         : m.status === 'weak'
-                        ? 'text-[#9E472A]'
+                        ? 'text-[var(--accent-primary-ink)]'
                         : m.status === 'developing'
-                        ? 'text-[#2B5973]'
-                        : 'text-[#9C988E]'
+                        ? 'text-[var(--accent-secondary-ink)]'
+                        : 'text-[var(--text-muted)]'
                     }`}
                   >
                     {m.status === 'unassessed' ? 'Unassessed' : `${m.score}% (${m.status})`}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE6]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
                   <div
                     className={`h-full rounded-full transition-all ${
                       m.status === 'strong'
-                        ? 'bg-[#4A7C59]'
+                        ? 'bg-[var(--accent-sage)]'
                         : m.status === 'weak'
-                        ? 'bg-[#C86D51]'
-                        : 'bg-[#3B6E8C]'
+                        ? 'bg-[var(--accent-primary)]'
+                        : 'bg-[var(--accent-secondary)]'
                     }`}
                     style={{
                       width: `${m.status === 'unassessed' ? 0 : Math.max(6, m.score)}%`,
@@ -250,55 +345,61 @@ export function ProfilePage() {
       {/* Offline & Runtime Status */}
       <section className="nl-card p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-serif text-lg font-medium text-[#191918]">
+          <h2 className="font-sans text-base font-semibold text-[var(--text-primary)]">
             Offline &amp; Runtime Status
           </h2>
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#68655E]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)]">
             <span
               className={`h-2 w-2 rounded-full ${
-                isOnline ? 'bg-[#4A7C59]' : 'bg-[#D97706]'
+                isOnline ? 'bg-[var(--accent-sage)]' : 'bg-[var(--accent-amber)]'
               }`}
             />
             {isOnline ? 'Online' : 'Offline'}
           </span>
         </div>
 
-        <div className="divide-y divide-[#EFECE6] text-xs">
+        <div className="divide-y divide-[var(--border-divider)] text-xs">
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-[#191918]">Lessons, Challenges &amp; Progress</span>
-            <span className="inline-flex items-center gap-1.5 text-[#68655E]">
-              <span className="h-2 w-2 rounded-full bg-[#4A7C59]" />
+            <span className="text-[var(--text-primary)]">Lessons, Challenges &amp; Progress</span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--accent-sage)]" />
               Always Offline
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-[#191918]">Python &amp; NumPy (Pyodide WASM)</span>
-            <span className="inline-flex items-center gap-1.5 text-[#68655E]">
+            <span className="text-[var(--text-primary)]">Python &amp; NumPy (Pyodide WASM)</span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  runtimeStatus === 'ready' ? 'bg-[#4A7C59]' : 'bg-[#D97706]'
+                  runtimeStatus === 'ready' ? 'bg-[var(--accent-sage)]' : 'bg-[var(--accent-amber)]'
                 }`}
               />
               {runtimeStatus === 'ready' ? 'Ready & Cached' : 'Load Once Online'}
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-[#191918]">AI Tutor (Socratic &amp; Direct)</span>
-            <span className="inline-flex items-center gap-1.5 text-[#68655E]">
+            <span className="text-[var(--text-primary)]">AI Tutor (Socratic &amp; Direct)</span>
+            <span className="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
               <span
                 className={`h-2 w-2 rounded-full ${
                   !isOnline
-                    ? 'bg-[#D97706]'
-                    : aiHealth?.aiConfigured
-                    ? 'bg-[#4A7C59]'
-                    : 'bg-[#9C988E]'
+                    ? 'bg-[var(--accent-amber)]'
+                    : userAIConfig?.status === 'invalid'
+                    ? 'bg-[var(--accent-danger)]'
+                    : userAIConfig?.apiKey || aiHealth?.aiConfigured
+                    ? 'bg-[var(--accent-sage)]'
+                    : 'bg-[var(--text-muted)]'
                 }`}
               />
               {!isOnline
                 ? 'Requires Internet'
+                : userAIConfig?.status === 'invalid'
+                ? 'Invalid Key'
+                : userAIConfig?.apiKey
+                ? `Connected (${userAIConfig.provider})`
                 : aiHealth?.aiConfigured
-                ? `Connected (${aiHealth.provider})`
-                : 'Key Not Configured'}
+                ? `Connected (${aiHealth.provider} .env)`
+                : 'Not Configured'}
             </span>
           </div>
         </div>
@@ -307,7 +408,7 @@ export function ProfilePage() {
           type="button"
           disabled={!isOnline || cachingPython || runtimeStatus === 'ready'}
           onClick={handleWarmPythonCache}
-          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#191918] px-5 text-xs font-medium text-white transition hover:bg-[#2F2F2D] disabled:opacity-45"
+          className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[var(--btn-primary-bg)] px-5 text-xs font-medium text-[var(--btn-primary-text)] transition hover:bg-[var(--btn-primary-hover)] disabled:opacity-45"
         >
           {cachingPython ? (
             <>
@@ -331,26 +432,26 @@ export function ProfilePage() {
       {/* Cached Offline Study Materials */}
       {studyMaterials.length > 0 && (
         <section className="nl-card overflow-hidden">
-          <div className="border-b border-[#EFECE6] px-4 py-3.5">
-            <h2 className="font-serif text-base font-medium text-[#191918]">
+          <div className="border-b border-[var(--border-divider)] px-4 py-3.5">
+            <h2 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
               Offline Study Materials ({studyMaterials.length})
             </h2>
           </div>
-          <div className="divide-y divide-[#EFECE6]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {studyMaterials.slice(0, 5).map((mat) => (
               <details key={mat.id} className="px-4 py-3.5 text-xs">
-                <summary className="cursor-pointer font-medium text-[#191918]">
+                <summary className="cursor-pointer font-medium text-[var(--text-primary)]">
                   {mat.title}{' '}
-                  <span className="font-normal text-[#9C988E]">({mat.type})</span>
+                  <span className="font-normal text-[var(--text-muted)]">({mat.type})</span>
                 </summary>
                 <div className="mt-3 space-y-2">
                   {mat.content.flashcards?.map((fc, i) => (
                     <div
                       key={i}
-                      className="rounded-xl border border-[#EFECE6] bg-[#FAF8F4] p-3"
+                      className="rounded-xl border border-[var(--border-divider)] bg-[var(--bg-subtle)] p-3"
                     >
-                      <div className="font-medium text-[#191918]">Q: {fc.front}</div>
-                      <div className="mt-1 text-[#68655E]">A: {fc.back}</div>
+                      <div className="font-medium text-[var(--text-primary)]">Q: {fc.front}</div>
+                      <div className="mt-1 text-[var(--text-secondary)]">A: {fc.back}</div>
                     </div>
                   ))}
                   {mat.content.markdownSummary && (
@@ -365,17 +466,17 @@ export function ProfilePage() {
 
       {/* Bookmarked Lessons (Flat Hairline List) */}
       <section className="nl-card overflow-hidden">
-        <div className="border-b border-[#EFECE6] px-4 py-3.5">
-          <h2 className="font-serif text-base font-medium text-[#191918]">
+        <div className="border-b border-[var(--border-divider)] px-4 py-3.5">
+          <h2 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Bookmarked Lessons ({bookmarkedLessons.length})
           </h2>
         </div>
         {bookmarkedLessons.length === 0 ? (
-          <p className="px-4 py-4 text-xs text-[#68655E]">
+          <p className="px-4 py-4 text-xs text-[var(--text-secondary)]">
             Bookmark any lesson while reading to keep it handy here.
           </p>
         ) : (
-          <div className="divide-y divide-[#EFECE6]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {bookmarkedLessons.map((rec) => {
               if (rec.lessonId.startsWith('dyn:')) {
                 const [, modId, dynLessonId] = rec.lessonId.split(':');
@@ -386,12 +487,12 @@ export function ProfilePage() {
                   <Link
                     key={rec.lessonId}
                     to={`/learn/module/${mod.id}/lesson/${dynLesson.id}`}
-                    className="flex min-h-[48px] items-center justify-between px-4 py-3.5 text-xs transition hover:bg-[#FAF9F6]"
+                    className="flex min-h-[48px] items-center justify-between px-4 py-3.5 text-xs transition hover:bg-[var(--bg-subtle)]"
                   >
-                    <span className="truncate font-medium text-[#191918]">
+                    <span className="truncate font-medium text-[var(--text-primary)]">
                       {dynLesson.title}
                     </span>
-                    <span className="shrink-0 font-mono text-[#9C988E]">
+                    <span className="shrink-0 font-mono text-[var(--text-muted)]">
                       {dynLesson.estimatedMinutes}m
                     </span>
                   </Link>
@@ -403,10 +504,10 @@ export function ProfilePage() {
                 <Link
                   key={rec.lessonId}
                   to={`/learn/${rec.lessonId}`}
-                  className="flex min-h-[48px] items-center justify-between px-4 py-3.5 text-xs transition hover:bg-[#FAF9F6]"
+                  className="flex min-h-[48px] items-center justify-between px-4 py-3.5 text-xs transition hover:bg-[var(--bg-subtle)]"
                 >
-                  <span className="font-medium text-[#191918]">{topic.title}</span>
-                  <span className="font-mono text-[#9C988E]">
+                  <span className="font-medium text-[var(--text-primary)]">{topic.title}</span>
+                  <span className="font-mono text-[var(--text-muted)]">
                     {topic.estimatedMinutes}m
                   </span>
                 </Link>
@@ -418,25 +519,25 @@ export function ProfilePage() {
 
       {/* Saved Snippets (Flat Hairline List) */}
       <section className="nl-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#EFECE6] px-4 py-3.5">
-          <h2 className="font-serif text-base font-medium text-[#191918]">
+        <div className="flex items-center justify-between border-b border-[var(--border-divider)] px-4 py-3.5">
+          <h2 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Saved Code Snippets ({snippets.length})
           </h2>
           <Link
             to="/lab"
-            className="text-xs font-medium text-[#9E472A] hover:underline"
+            className="text-xs font-medium text-[var(--accent-primary-ink)] hover:underline"
           >
             Open Lab
           </Link>
         </div>
-        <div className="divide-y divide-[#EFECE6]">
+        <div className="divide-y divide-[var(--border-divider)]">
           {snippets.slice(0, 5).map((s) => (
             <div
               key={s.id}
-              className="flex items-center justify-between px-4 py-3.5 text-xs hover:bg-[#FAF9F6]"
+              className="flex items-center justify-between px-4 py-3.5 text-xs hover:bg-[var(--bg-subtle)]"
             >
-              <span className="truncate font-medium text-[#191918]">{s.title}</span>
-              <span className="shrink-0 font-mono text-[11px] text-[#9C988E]">
+              <span className="truncate font-medium text-[var(--text-primary)]">{s.title}</span>
+              <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
                 {new Date(s.updatedAt).toLocaleDateString()}
               </span>
             </div>
@@ -446,27 +547,27 @@ export function ProfilePage() {
 
       {/* Learning History (Flat Hairline List) */}
       <section className="nl-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#EFECE6] px-4 py-3.5">
-          <h2 className="font-serif text-base font-medium text-[#191918]">
+        <div className="flex items-center justify-between border-b border-[var(--border-divider)] px-4 py-3.5">
+          <h2 className="font-sans text-[15px] font-semibold text-[var(--text-primary)]">
             Learning History
           </h2>
-          <span className="font-mono text-[11px] text-[#9C988E]">
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
             {totalSessions} recent events
           </span>
         </div>
         {history.length === 0 ? (
-          <p className="px-4 py-4 text-xs text-[#68655E]">
+          <p className="px-4 py-4 text-xs text-[var(--text-secondary)]">
             Your completed lessons, challenges, and Python runs appear here.
           </p>
         ) : (
-          <div className="divide-y divide-[#EFECE6]">
+          <div className="divide-y divide-[var(--border-divider)]">
             {history.slice(0, 8).map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 px-4 py-3.5 text-xs hover:bg-[#FAF9F6]"
+                className="flex items-center justify-between gap-3 px-4 py-3.5 text-xs hover:bg-[var(--bg-subtle)]"
               >
-                <span className="truncate text-[#191918]">{item.title}</span>
-                <span className="shrink-0 font-mono text-[11px] text-[#9C988E]">
+                <span className="truncate text-[var(--text-primary)]">{item.title}</span>
+                <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
                   {item.dateKey}
                 </span>
               </div>
@@ -481,27 +582,27 @@ export function ProfilePage() {
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#EBCBC9] bg-[#FBEFEF] text-xs font-medium text-[#9F3630] transition hover:bg-[#F7E4E3]"
+            className="flex min-h-[42px] w-full items-center justify-center rounded-full border border-[var(--accent-danger-border)] bg-[var(--accent-danger-soft)] text-xs font-medium text-[var(--accent-danger)] transition hover:bg-[var(--accent-danger-soft)]"
           >
             Reset Local Progress &amp; Snippets
           </button>
         ) : (
           <div className="nl-card p-4 space-y-3 text-center">
-            <p className="text-xs text-[#68655E]">
+            <p className="text-xs text-[var(--text-secondary)]">
               Clear all local progress, challenge history, and custom snippets?
             </p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleReset}
-                className="min-h-[40px] flex-1 rounded-full bg-[#9F3630] text-xs font-medium text-white"
+                className="min-h-[40px] flex-1 rounded-full bg-[var(--accent-danger)] text-xs font-medium text-white"
               >
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="min-h-[40px] flex-1 rounded-full border border-[#DCD7CD] bg-white text-xs font-medium text-[#191918]"
+                className="min-h-[40px] flex-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-card)] text-xs font-medium text-[var(--text-primary)]"
               >
                 Cancel
               </button>
